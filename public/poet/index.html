@@ -105,6 +105,8 @@ button{font-family:inherit;cursor:pointer}
 .row2 button{flex:1;border:0;border-radius:16px;padding:14px;font-size:17px;font-family:inherit}
 .ok{background:#D9577A;color:#fff;font-weight:700}.no{background:#fff;color:#7A2E3B}
 #recBtn{border:0;border-radius:20px;background:#7A2E3B;color:#fff;padding:10px 16px;font-family:inherit;font-size:15px;margin-top:8px}
+.card img.th{width:64px;height:84px;border-radius:10px;flex:none;object-fit:cover}
+.chips.pic button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;width:calc(25% - 5px)}.chips.pic img{width:100%;height:56px;object-fit:cover;border-radius:8px}
 .msg{text-align:center;padding:80px 24px;color:#8A6B62;line-height:1.8}
 </style>
 </head>
@@ -286,18 +288,18 @@ async function load(){
   if(ME && location.hash==='#new'){ history.replaceState(null,'',location.pathname); go('shelf'); }
 }
 function renderList(){
-  $('list').innerHTML=POEMS.map((p,i)=>`<div class="card" data-i="${i}">${art(MOOD[p.mood][1])}<div><h4>${esc(p.title)}</h4><span>${MOOD[p.mood][0]}${p.voice!=='none'?' · 🎙':''}</span></div>${ME?`<button class="ed" data-e="${i}">고치기</button>`:''}<em>›</em></div>`).join('') || `<div class="card" style="justify-content:center;color:#8A6B62">${ME?'＋ 시 넣기를 눌러 첫 시를 넣어 주세요':'아직 시가 없어요'}</div>`;
+  $('list').innerHTML=POEMS.map((p,i)=>`<div class="card" data-i="${i}"><img class="th" src="/img/bg/${p.mood}_s.jpg" alt=""><div><h4>${esc(p.title)}</h4><span>${MOOD[p.mood][0]}${p.voice!=='none'?' · 🎙':''}</span></div>${ME?`<button class="ed" data-e="${i}">고치기</button>`:''}<em>›</em></div>`).join('') || `<div class="card" style="justify-content:center;color:#8A6B62">${ME?'＋ 시 넣기를 눌러 첫 시를 넣어 주세요':'아직 시가 없어요'}</div>`;
   $('list').querySelectorAll('.card[data-i]').forEach(c=>c.onclick=e=>{ if(e.target.dataset.e!==undefined){ e.stopPropagation(); openEditor(POEMS[+e.target.dataset.e]); } else openPoem(+c.dataset.i); });
 }
 $('openBtn').onclick=()=>{ $('drawer').classList.add('open'); setTimeout(()=>go('shelf'),1400); };
 
 function openPoem(i){
   stopAll(); cur=i; const p=POEMS[i]; const m=MOOD[p.mood];
-  $('art').innerHTML=art(m[1]); $('mood').textContent='🎵 '+m[0];
+  $('art').innerHTML=`<img src="/img/bg/${p.mood}.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`; $('mood').textContent='🎵 '+m[0];
   let h=`<h1>${esc(p.title)}</h1><div class="who">${esc(POET.name)}</div>`, n=0;
   p.lines.forEach(l=>{ h+= l ? `<div><span class="ln" data-n="${n++}">${esc(l)}</span></div>` : '<div class="gap"></div>'; });
   h+=`<div class="end" id="end">${POET.book?`<p style="color:#7d5c55;font-size:15px">— 시집 『${esc(POET.book)}』 —</p>`:''}${POET.link?`<a class="buy" href="${esc(POET.link)}" target="_blank" rel="noopener">📖 시집 사러 가기</a>`:''}<a class="buy" href="#" onclick="$('nextBtn').click();return false">다음 시 →</a></div>`;
-  $('poem').innerHTML=h; $('poem').scrollTop=0; $('aud').src='/music/m'+m[2]+'.mp3';
+  $('poem').innerHTML=h; $('poem').scrollTop=0; $('aud').src='/music/'+p.mood+'.mp3';
   $('playBtn').style.display=p.voice==='none'?'none':'flex';
   const on=marks.includes(SLUG+':'+p.id); $('markBtn').classList.toggle('act',on); $('markBtn').querySelector('b').textContent=on?'♥':'♡';
   go('reader');
@@ -351,7 +353,7 @@ function chips(el,obj,val,cb){ el.innerHTML=Object.entries(obj).map(([k,v])=>`<b
 function openEditor(p){
   edId=p?p.id:null; edMood=p?p.mood:'longing'; edVoice=p?p.voice:'ai-f'; recData=null;
   $('mdTitle').textContent=p?'시 고치기':'시 넣기'; $('fTitle').value=p?p.title:''; $('fBody').value=p?p.lines.join('\n'):'';
-  chips($('fMood'),MOOD,edMood,k=>edMood=k);
+  chips($('fMood'),MOOD,edMood,k=>edMood=k); $('fMood').classList.add('pic'); $('fMood').querySelectorAll('button').forEach(b=>b.insertAdjacentHTML('afterbegin',`<img src="/img/bg/${b.dataset.k}_s.jpg" alt="">`));
   chips($('fVoice'),VOICE,edVoice,k=>{ edVoice=k; $('recArea').style.display=k==='mine'?'block':'none'; });
   $('recArea').style.display=edVoice==='mine'?'block':'none'; $('recPlay').style.display='none';
   $('recMsg').textContent=p&&p.hasRec?'녹음이 저장돼 있어요. 다시 녹음하면 바뀌어요':'시를 천천히 읽어 주세요 (최대 5분)'; $('recBtn').textContent='● 녹음 시작';
