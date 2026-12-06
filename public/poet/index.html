@@ -274,21 +274,22 @@ async function load(){
   const r=await fetch('/api/poet?s='+encodeURIComponent(SLUG),{headers:{'x-token':TOKEN}}).then(r=>r.json()).catch(()=>({ok:false,error:'연결이 안 돼요'}));
   if(!r.ok){ $('msgTxt').innerHTML=esc(r.error)+'<br><br><a href="/">시서랍 홈으로</a>'; go('msg'); return; }
   POET=r.poet; POEMS=r.poems; ME=r.me; if(!ME && TOKEN){ TOKEN=''; localStorage.removeItem('tk_'+SLUG); }
-  document.title=POET.name+' 시인의 서랍 · 시서랍';
-  $('cvName').textContent=POET.name+' 시인의 서랍';
-  $('cvSub').innerHTML=POET.book?`시집 『${esc(POET.book)}』 속 시를<br>그림과 음악, 목소리로 꺼내 드려요`:'서랍 속에 넣어 두었던 시를<br>그림과 음악, 목소리로 꺼내 드려요';
+  const COL=POET.kind==='collection'; const TT=COL?POET.name:POET.name+' 시인의 서랍';
+  document.title=TT+' · 시서랍';
+  $('cvName').textContent=TT;
+  $('cvSub').innerHTML=COL?'교과서에서 외우던 그 시,<br>음악과 함께 다시 들어 보세요':POET.book?`시집 『${esc(POET.book)}』 속 시를<br>그림과 음악, 목소리로 꺼내 드려요`:'서랍 속에 넣어 두었던 시를<br>그림과 음악, 목소리로 꺼내 드려요';
   const pp=$('drawer').querySelectorAll('.papers b'); POEMS.slice(0,3).forEach((p,i)=>pp[i].textContent=p.title);
-  $('shTitle').textContent=POET.name+' 시인의 서랍';
+  $('shTitle').textContent=TT;
   $('poetBox').innerHTML=(POET.photo?`<img class="ph" src="${POET.photo}" alt="">`:`<div class="ph">${esc(POET.name.slice(0,1))}</div>`)+`<div><h3>${esc(POET.name)}</h3><p>${esc(POET.bio).replace(/\n/g,'<br>')}</p></div>`;
   $('bookBox').innerHTML=POET.book?`<div class="book"><div style="font-size:42px">📖</div><div><b>『${esc(POET.book)}』</b>${POET.link?`<a href="${esc(POET.link)}" target="_blank" rel="noopener">시집 사러 가기</a>`:''}</div></div>`:'';
-  $('mgr').style.display=ME?'flex':'none'; $('loginBox').style.display=ME?'none':'block';
+  $('mgr').style.display=ME?'flex':'none'; $('loginBox').style.display=(ME||r.sample)?'none':'block';
   renderList();
   if(ME && !POEMS.length) openEditor();
   if(ME && location.hash==='#add'){ history.replaceState(null,'',location.pathname); go('shelf'); openEditor(); }
   if(ME && location.hash==='#new'){ history.replaceState(null,'',location.pathname); go('shelf'); }
 }
 function renderList(){
-  $('list').innerHTML=POEMS.map((p,i)=>`<div class="card" data-i="${i}"><img class="th" src="/img/bg/${p.mood}_s.jpg" alt=""><div><h4>${esc(p.title)}</h4><span>${MOOD[p.mood][0]}${p.voice!=='none'?' · 🎙':''}</span></div>${ME?`<button class="ed" data-e="${i}">고치기</button>`:''}<em>›</em></div>`).join('') || `<div class="card" style="justify-content:center;color:#8A6B62">${ME?'＋ 시 넣기를 눌러 첫 시를 넣어 주세요':'아직 시가 없어요'}</div>`;
+  $('list').innerHTML=POEMS.map((p,i)=>`<div class="card" data-i="${i}"><img class="th" src="/img/bg/${p.mood}_s.jpg" alt=""><div><h4>${esc(p.title)}</h4><span>${p.author?esc(p.author)+' · ':''}${MOOD[p.mood][0]}${p.voice!=='none'?' · 🎙':''}</span></div>${ME?`<button class="ed" data-e="${i}">고치기</button>`:''}<em>›</em></div>`).join('') || `<div class="card" style="justify-content:center;color:#8A6B62">${ME?'＋ 시 넣기를 눌러 첫 시를 넣어 주세요':'아직 시가 없어요'}</div>`;
   $('list').querySelectorAll('.card[data-i]').forEach(c=>c.onclick=e=>{ if(e.target.dataset.e!==undefined){ e.stopPropagation(); openEditor(POEMS[+e.target.dataset.e]); } else openPoem(+c.dataset.i); });
 }
 $('openBtn').onclick=()=>{ $('drawer').classList.add('open'); setTimeout(()=>go('shelf'),1400); };
@@ -296,9 +297,9 @@ $('openBtn').onclick=()=>{ $('drawer').classList.add('open'); setTimeout(()=>go(
 function openPoem(i){
   stopAll(); cur=i; const p=POEMS[i]; const m=MOOD[p.mood];
   $('art').innerHTML=`<img src="/img/bg/${p.mood}.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`; $('mood').textContent='🎵 '+m[0];
-  let h=`<h1>${esc(p.title)}</h1><div class="who">${esc(POET.name)}</div>`, n=0;
+  let h=`<h1>${esc(p.title)}</h1><div class="who">${esc(p.author||POET.name)}</div>`, n=0;
   p.lines.forEach(l=>{ h+= l ? `<div><span class="ln" data-n="${n++}">${esc(l)}</span></div>` : '<div class="gap"></div>'; });
-  h+=`<div class="end" id="end">${POET.book?`<p style="color:#7d5c55;font-size:15px">— 시집 『${esc(POET.book)}』 —</p>`:''}${POET.link?`<a class="buy" href="${esc(POET.link)}" target="_blank" rel="noopener">📖 시집 사러 가기</a>`:''}<a class="buy" href="#" onclick="$('nextBtn').click();return false">다음 시 →</a></div>`;
+  h+=`<div class="end" id="end">${p.note?`<p style="color:#7d5c55;font-size:15px">— ${esc(p.note)} —</p>`:''}${POET.book?`<p style="color:#7d5c55;font-size:15px">— 시집 『${esc(POET.book)}』 —</p>`:''}${POET.link?`<a class="buy" href="${esc(POET.link)}" target="_blank" rel="noopener">📖 시집 사러 가기</a>`:''}<a class="buy" href="#" onclick="$('nextBtn').click();return false">다음 시 →</a></div>`;
   $('poem').innerHTML=h; $('poem').scrollTop=0; $('aud').src='/music/'+p.mood+'.mp3';
   $('playBtn').style.display=p.voice==='none'?'none':'flex';
   const on=marks.includes(SLUG+':'+p.id); $('markBtn').classList.toggle('act',on); $('markBtn').querySelector('b').textContent=on?'♥':'♡';
@@ -336,7 +337,7 @@ $('playBtn').onclick=()=>($('playBtn').classList.contains('on')?stopAll():startP
 $('musicBtn').onclick=()=>($('musicBtn').classList.contains('act')?stopAll():startPlay(false));
 $('nextBtn').onclick=()=>openPoem((cur+1)%POEMS.length);
 $('markBtn').onclick=()=>{const id=SLUG+':'+POEMS[cur].id,i=marks.indexOf(id); if(i<0){marks.push(id);toast('책갈피에 꽂았어요 ♥');}else{marks.splice(i,1);toast('책갈피를 뺐어요');} try{localStorage.setItem('poet_marks',JSON.stringify(marks))}catch(e){} $('markBtn').classList.toggle('act',i<0); $('markBtn').querySelector('b').textContent=i<0?'♥':'♡';};
-$('shareBtn').onclick=async()=>{const p=POEMS[cur]; const text=`「${p.title}」 ${POET.name}\n\n${p.lines.filter(Boolean).slice(0,3).join('\n')}…\n\n시서랍에서 음악과 함께 들어 보세요 🎵`;
+$('shareBtn').onclick=async()=>{const p=POEMS[cur]; const text=`「${p.title}」 ${p.author||POET.name}\n\n${p.lines.filter(Boolean).slice(0,3).join('\n')}…\n\n시서랍에서 음악과 함께 들어 보세요 🎵`;
   try{ if(navigator.share){ await navigator.share({title:p.title+' · '+POET.name,text,url:location.origin+location.pathname}); return; } }catch(e){return;}
   try{ await navigator.clipboard.writeText(text+'\n'+location.origin+location.pathname); toast('복사했어요. 카톡에 붙여 넣어 보내세요'); }catch(e){ toast('공유가 안 되는 화면이에요'); } };
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) stopAll(); });

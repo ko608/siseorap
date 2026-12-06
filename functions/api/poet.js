@@ -1,9 +1,10 @@
 // 시인·시 저장 (KV: SUB)
 // poet:<slug>  poem:<slug>:<id>  rec:<slug>:<id>  sess:<token>  poets(index)
 import { J, sha, isAdmin, rid, s } from '../_lib/util.js';
+import { SAMPLES } from '../_lib/samples.js';
 
 const MOODS = ['spring', 'longing', 'river', 'night', 'prayer', 'autumn', 'winter', 'home'];
-const pubPoet = p => ({ slug: p.slug, name: p.name, bio: p.bio, book: p.book, link: p.link, photo: p.photo || '', count: p.count || 0 });
+const pubPoet = p => ({ slug: p.slug, name: p.name, kind: p.kind || '', bio: p.bio, book: p.book, link: p.link, photo: p.photo || '', count: p.count || 0 });
 
 async function index(env) { return (await env.SUB.get('poets', 'json')) || []; }
 async function saveIndex(env, list) { await env.SUB.put('poets', JSON.stringify(list)); }
@@ -24,12 +25,14 @@ async function refreshCount(env, slug) {
 export async function onRequestGet({ request, env }) {
   if (!env.SUB) return J({ ok: false, error: '저장소 연결 전' }, 500);
   const u = new URL(request.url), q = k => u.searchParams.get(k);
-  if (q('list')) return J({ ok: true, poets: (await index(env)).filter(p => !p.hidden && p.count > 0).map(pubPoet) });
+  if (q('list')) return J({ ok: true, poets: (await index(env)).filter(p => !p.hidden && p.count > 0).map(pubPoet), samples: Object.values(SAMPLES).map(x => pubPoet(x.poet)) });
   if (q('admin')) {
     if (!(await isAdmin(env, request.headers.get('x-admin-key')))) return J({ ok: false, error: '비밀번호가 맞지 않아요' }, 403);
     return J({ ok: true, poets: (await index(env)).sort((a, b) => (a.at < b.at ? 1 : -1)) });
   }
-  const slug = s(q('s'), 40); const p = await getPoet(env, slug);
+  const slug = s(q('s'), 40);
+  if (SAMPLES[slug]) return J({ ok: true, poet: pubPoet(SAMPLES[slug].poet), poems: SAMPLES[slug].poems, me: false, sample: true });
+  const p = await getPoet(env, slug);
   if (!p) return J({ ok: false, error: '없는 서랍이에요' }, 404);
   if (q('rec')) { const r = await env.SUB.get(`rec:${slug}:${s(q('rec'), 20)}`); return J({ ok: !!r, rec: r }); }
   const me = await authed(env, request.headers.get('x-token'), slug);
@@ -48,7 +51,7 @@ export async function onRequestPost({ request, env }) {
     const name = s(d.name, 30).trim(), phone = s(d.phone, 13).replace(/\D/g, ''), pin = s(d.pin, 40);
     if (!name || !/^01[016789]\d{7,8}$/.test(phone) || pin.length < 4) return J({ ok: false, error: '이름·연락처·비밀번호(4자 이상)를 확인해 주세요' }, 400);
     let slug = s(d.slug, 20).toLowerCase().replace(/[^a-z0-9-]/g, '');
-    if (slug && (slug.length < 2 || await getPoet(env, slug) || ['admin', 'api', 'apply', 'chueok', 'img', 'music', 'poet', 'p'].includes(slug))) return J({ ok: false, error: '이미 쓰는 주소예요. 다른 영문 주소를 넣어 주세요' }, 400);
+    if (slug && (slug.length < 2 || await getPoet(env, slug) || ['admin', 'api', 'apply', 'chueok', 'img', 'music', 'poet', 'p', 'login', 'memory', 'sample'].includes(slug))) return J({ ok: false, error: '이미 쓰는 주소예요. 다른 영문 주소를 넣어 주세요' }, 400);
     if (!slug) { do { slug = rid(5); } while (await getPoet(env, slug)); }
     const p = { slug, name, phone, bio: s(d.bio, 300), book: s(d.book, 60), link: /^https?:\/\//.test(d.link || '') ? s(d.link, 300) : '',
       photo: typeof d.photo === 'string' && d.photo.startsWith('data:image/') && d.photo.length < 400000 ? d.photo : '',
