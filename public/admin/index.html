@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시서랍 관리</title><meta name="robots" content="noindex"><link rel="icon" href="/img/icon.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#FFF8EE;color:#4A2E2A;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.w{max-width:720px;margin:0 auto;padding:18px}h1{font-size:24px;margin:6px 0 14px}
+.box{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 4px 14px rgba(120,70,40,.08)}
+input{width:100%;padding:12px;font-size:17px;border:1.5px solid #F0D5CB;border-radius:12px;margin:6px 0}
+button{border:0;border-radius:12px;background:#D9577A;color:#fff;font-size:16px;padding:11px 18px;cursor:pointer}
+.row h3{margin:0 0 4px;font-size:18px}.meta{font-size:13px;color:#8A6B62;line-height:1.6}
+pre{white-space:pre-wrap;font-family:serif;font-size:15px;line-height:1.7;background:#FFFBF6;border-radius:10px;padding:10px;max-height:260px;overflow:auto}
+.tag{display:inline-block;border-radius:10px;padding:2px 8px;font-size:12px;background:#FFE1EA;color:#B0294F;margin-right:4px}
+.st button{background:#fff;color:#7A2E3B;border:1px solid #F0C2CE;padding:6px 10px;font-size:13px;margin:4px 4px 0 0}.st button.on{background:#7A2E3B;color:#fff}
+</style></head><body><div class="w">
+<h1>📮 시서랍 작가 신청</h1>
+<div id="login" class="box"></div>
+<div id="list"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id); let KEY=sessionStorage.getItem('sk')||'';
+const PLAN={free:'무료 체험',basic:'기본 5,000',voice:'낭송 7,000',video:'영상 10,000'};
+const VOICE={'ai-f-calm':'AI 여자 차분','ai-f-clear':'AI 여자 맑은','ai-m-deep':'AI 남자 중후','ai-m-warm':'AI 남자 따뜻',mine:'🎤 직접 녹음',none:'낭송 없음'};
+const ST={new:'새 신청',work:'제작 중',done:'완료',hold:'보류'};
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function start(){
+  const s=await (await fetch('/api/apply?setup=1')).json();
+  if(s.needSetup){ $('login').innerHTML='<b>처음 오셨네요. 관리 비밀번호를 정해 주세요</b><input type="password" id="p1" placeholder="새 비밀번호 (6자 이상)"><input type="password" id="p2" placeholder="한 번 더"><button id="go">정하기</button>';
+    $('go').onclick=async()=>{ if($('p1').value!==$('p2').value) return alert('두 칸이 달라요'); const r=await (await fetch('/api/apply',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({act:'setup',pw:$('p1').value})})).json(); if(!r.ok) return alert(r.error); KEY=$('p1').value; sessionStorage.setItem('sk',KEY); load(); }; return; }
+  if(KEY) return load();
+  $('login').innerHTML='<input type="password" id="pw" placeholder="관리 비밀번호"><button id="go">들어가기</button>';
+  $('go').onclick=()=>{ KEY=$('pw').value; sessionStorage.setItem('sk',KEY); load(); };
+}
+async function load(){
+  const r=await (await fetch('/api/apply',{headers:{'x-admin-key':KEY}})).json();
+  if(!r.ok){ sessionStorage.removeItem('sk'); KEY=''; alert(r.error||'비밀번호가 맞지 않아요'); return start(); }
+  $('login').innerHTML=`신청 <b>${r.rows.length}</b>건 · 새 신청 <b>${r.rows.filter(x=>x.status==='new').length}</b>건`;
+  $('list').innerHTML=r.rows.map(x=>`<div class="box row"><h3>${esc(x.title)} <small style="font-weight:400">— ${esc(x.name)}</small></h3>
+   <div class="meta">${new Date(x.at).toLocaleString('ko-KR')} · <a href="tel:${x.phone}">${x.phone}</a>${x.book?' · 『'+esc(x.book)+'』':''}${x.link?' · <a href="'+esc(x.link)+'" target="_blank" rel="noopener">구매링크</a>':''}</div>
+   <div style="margin:6px 0"><span class="tag">${PLAN[x.plan]||x.plan}</span><span class="tag">${VOICE[x.voice]||x.voice}</span><span class="tag">음악 ${esc(x.music)}</span></div>
+   <pre>${esc(x.body)}</pre>${x.hasRec?`<button onclick="rec('${x.id}',this)">🎤 녹음 듣기</button>`:''}
+   <div class="st">${Object.entries(ST).map(([k,v])=>`<button class="${x.status===k?'on':''}" onclick="st('${x.id}','${k}')">${v}</button>`).join('')}</div></div>`).join('')||'<div class="box">아직 신청이 없어요</div>';
+}
+async function rec(id,b){ const r=await (await fetch('/api/apply?rec='+id,{headers:{'x-admin-key':KEY}})).json(); if(r.ok){ const a=new Audio(r.rec); a.controls=true; b.replaceWith(a); a.play(); } }
+async function st(id,s){ await fetch('/api/apply',{method:'PUT',headers:{'content-type':'application/json','x-admin-key':KEY},body:JSON.stringify({act:'status',id,status:s})}); load(); }
+start();
+</script></body></html>
