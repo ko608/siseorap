@@ -40,6 +40,8 @@ body{margin:0;background:#F6E9DA;color:#4A2E2A;font-family:'Gowun Dodum','Apple 
 .price div{background:#fff;border-radius:16px;padding:14px 6px;text-align:center;box-shadow:0 4px 12px rgba(120,70,40,.07);font-size:14px;color:#8A6B62}
 .price b{display:block;font-size:19px;color:#5A2F2B;margin:4px 0}
 .free{margin:12px 22px 0;text-align:center;background:#FFF3C9;border-radius:14px;padding:10px;font-size:15px}
+.search{margin:0 22px}.search input{width:100%;border:1.5px solid #F0D5CB;border-radius:18px;padding:14px 16px;font-size:17px;font-family:inherit;background:#fff;box-shadow:0 4px 12px rgba(120,70,40,.06)}
+.h2 small{font-family:inherit;font-size:14px;color:#B0627A}
 .foot{text-align:center;color:#a08a83;font-size:12px;margin-top:34px;line-height:1.7}
 </style>
 </head>
@@ -48,32 +50,37 @@ body{margin:0;background:#F6E9DA;color:#4A2E2A;font-family:'Gowun Dodum','Apple 
   <div class="hero">
     <h1>시서랍</h1>
     <p class="s1">시인의 서랍</p>
-    <div class="dr"><i></i><i></i></div>
-    <p>서랍 속에 넣어 두었던 시를<br>그림과 음악, 목소리로 꺼내 드려요</p>
+    <p>시인을 찾아 서랍을 열어 보세요<br>그림과 음악, 목소리로 시를 들려 드려요</p>
   </div>
+  <div class="search"><input type="search" id="q" placeholder="🔍 시인 이름이나 시집 이름"></div>
 
-  <a class="big rose" href="/chueok/">📻 추억의 시 들어 보기</a>
+  <div class="h2">시인의 서랍 <small id="cnt"></small></div>
+  <div id="poets"><div class="card" style="justify-content:center;color:#8A6B62">서랍을 불러오는 중…</div></div>
 
-  <div class="h2">시인의 서랍</div>
-  <a class="card" href="/hwang/"><img src="/img/h_face.jpg" alt=""><div><b>황건진 시인</b><span>시집 『비밀 수첩』 · 시 9편</span></div><em>›</em></a>
-  <a class="card" href="/chueok/"><div class="ic">📻</div><div><b>추억의 시</b><span>정지용 · 김소월 · 한용운</span></div><em>›</em></a>
+  <div class="h2">특별 서랍</div>
+  <a class="card" href="/chueok/"><div class="ic">📻</div><div><b>추억의 시</b><span>교과서에서 외우던 그 시 · 정지용 · 김소월 · 한용운</span></div><em>›</em></a>
 
-  <div class="h2">내 시도 서랍에 넣어 보세요</div>
+  <div class="h2">시인이신가요?</div>
   <div class="steps">
-    <div><b>1</b><span>시를 붙여 넣어요</span></div>
-    <div><b>2</b><span>낭송을 골라요<br><small style="color:#8A6B62">AI 목소리 · 내 목소리 녹음 · 낭송 없이</small></span></div>
-    <div><b>3</b><span>분위기에 맞는 음악을 골라요</span></div>
-    <div><b>4</b><span>그림을 입힌 나만의 시 페이지가 생겨요<br><small style="color:#8A6B62">카톡으로 보내고, 시집 구매 링크도 걸 수 있어요</small></span></div>
+    <div><b>1</b><span>시인 등록하면 내 서랍 페이지가 바로 생겨요</span></div>
+    <div><b>2</b><span>시를 넣고 분위기를 고르면<br><small style="color:#8A6B62">그림과 음악이 자동으로 입혀져요</small></span></div>
+    <div><b>3</b><span>AI 낭송 또는 내 목소리로 직접 녹음</span></div>
+    <div><b>4</b><span>링크를 카톡으로 보내고, 시집 구매로 연결</span></div>
   </div>
-  <div class="price">
-    <div>기본<b>5,000원</b>그림 + 음악</div>
-    <div>낭송<b>7,000원</b>+ 낭송</div>
-    <div>영상<b>10,000원</b>+ 짧은 영상</div>
-  </div>
-  <div class="free">🎁 첫 시 한 편은 무료로 만들어 드려요</div>
-  <a class="big rose" href="/apply/">✍️ 작가 신청하기</a>
+  <div class="free">🎁 지금은 시범 기간이라 무료로 열어 드려요</div>
+  <a class="big rose" href="/apply/">✍️ 시인 등록하고 내 서랍 만들기</a>
 
   <div class="foot">시서랍 · siseorap.com<br>한아름 · 문의 ko608@naver.com</div>
 </div>
+<script>
+const e=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ALL=[];
+function show(){ const q=document.getElementById('q').value.trim(); const L=q?ALL.filter(p=>(p.name+' '+(p.book||'')).includes(q)):ALL;
+  document.getElementById('cnt').textContent=ALL.length?ALL.length+'명':'';
+  document.getElementById('poets').innerHTML=L.map(p=>`<a class="card" href="/p/${p.slug}">${p.photo?`<img src="${p.photo}" alt="">`:`<div class="ic">✒️</div>`}<div><b>${e(p.name)} 시인</b><span>${p.book?'시집 『'+e(p.book)+'』 · ':''}시 ${p.count}편</span></div><em>›</em></a>`).join('')
+   || `<div class="card" style="justify-content:center;color:#8A6B62;text-align:center">${q?'찾는 시인이 없어요':'곧 시인들의 서랍이 열려요.<br>첫 번째 시인이 되어 주세요 ✨'}</div>`; }
+document.getElementById('q').addEventListener('input',show);
+fetch('/api/poet?list=1').then(r=>r.json()).then(r=>{ if(r.ok){ ALL=r.poets; } show(); }).catch(show);
+</script>
 </body>
 </html>

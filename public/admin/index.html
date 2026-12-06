@@ -12,15 +12,12 @@ pre{white-space:pre-wrap;font-family:serif;font-size:15px;line-height:1.7;backgr
 .tag{display:inline-block;border-radius:10px;padding:2px 8px;font-size:12px;background:#FFE1EA;color:#B0294F;margin-right:4px}
 .st button{background:#fff;color:#7A2E3B;border:1px solid #F0C2CE;padding:6px 10px;font-size:13px;margin:4px 4px 0 0}.st button.on{background:#7A2E3B;color:#fff}
 </style></head><body><div class="w">
-<h1>📮 시서랍 작가 신청</h1>
+<h1>📮 시서랍 시인 목록</h1>
 <div id="login" class="box"></div>
 <div id="list"></div>
 </div>
 <script>
 const $=id=>document.getElementById(id); let KEY=sessionStorage.getItem('sk')||'';
-const PLAN={free:'무료 체험',basic:'기본 5,000',voice:'낭송 7,000',video:'영상 10,000'};
-const VOICE={'ai-f-calm':'AI 여자 차분','ai-f-clear':'AI 여자 맑은','ai-m-deep':'AI 남자 중후','ai-m-warm':'AI 남자 따뜻',mine:'🎤 직접 녹음',none:'낭송 없음'};
-const ST={new:'새 신청',work:'제작 중',done:'완료',hold:'보류'};
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function start(){
   const s=await (await fetch('/api/apply?setup=1')).json();
@@ -31,16 +28,17 @@ async function start(){
   $('go').onclick=()=>{ KEY=$('pw').value; sessionStorage.setItem('sk',KEY); load(); };
 }
 async function load(){
-  const r=await (await fetch('/api/apply',{headers:{'x-admin-key':KEY}})).json();
+  const r=await (await fetch('/api/poet?admin=1',{headers:{'x-admin-key':KEY}})).json();
   if(!r.ok){ sessionStorage.removeItem('sk'); KEY=''; alert(r.error||'비밀번호가 맞지 않아요'); return start(); }
-  $('login').innerHTML=`신청 <b>${r.rows.length}</b>건 · 새 신청 <b>${r.rows.filter(x=>x.status==='new').length}</b>건`;
-  $('list').innerHTML=r.rows.map(x=>`<div class="box row"><h3>${esc(x.title)} <small style="font-weight:400">— ${esc(x.name)}</small></h3>
-   <div class="meta">${new Date(x.at).toLocaleString('ko-KR')} · <a href="tel:${x.phone}">${x.phone}</a>${x.book?' · 『'+esc(x.book)+'』':''}${x.link?' · <a href="'+esc(x.link)+'" target="_blank" rel="noopener">구매링크</a>':''}</div>
-   <div style="margin:6px 0"><span class="tag">${PLAN[x.plan]||x.plan}</span><span class="tag">${VOICE[x.voice]||x.voice}</span><span class="tag">음악 ${esc(x.music)}</span></div>
-   <pre>${esc(x.body)}</pre>${x.hasRec?`<button onclick="rec('${x.id}',this)">🎤 녹음 듣기</button>`:''}
-   <div class="st">${Object.entries(ST).map(([k,v])=>`<button class="${x.status===k?'on':''}" onclick="st('${x.id}','${k}')">${v}</button>`).join('')}</div></div>`).join('')||'<div class="box">아직 신청이 없어요</div>';
+  const total=r.poets.reduce((a,x)=>a+(x.count||0),0);
+  $('login').innerHTML=`시인 <b>${r.poets.length}</b>명 · 시 <b>${total}</b>편`;
+  $('list').innerHTML=r.poets.map(x=>`<div class="box row"><h3>${esc(x.name)} ${x.hidden?'<span class="tag">숨김</span>':''}</h3>
+   <div class="meta">시 <b>${x.count||0}</b>편${x.book?' · 『'+esc(x.book)+'』':''} · 등록 ${new Date(x.at).toLocaleDateString('ko-KR')}<br>
+   <a href="tel:${x.phone}">${x.phone}</a> · <a href="/p/${x.slug}" target="_blank">siseorap.com/p/${x.slug}</a></div>
+   <div class="st"><button onclick="act('${x.slug}','${x.hidden?'show':'hide'}')">${x.hidden?'다시 보이기':'숨기기'}</button><button onclick="pin('${x.slug}','${esc(x.name)}')">임시 비밀번호 만들기</button></div></div>`).join('')||'<div class="box">아직 등록한 시인이 없어요</div>';
 }
-async function rec(id,b){ const r=await (await fetch('/api/apply?rec='+id,{headers:{'x-admin-key':KEY}})).json(); if(r.ok){ const a=new Audio(r.rec); a.controls=true; b.replaceWith(a); a.play(); } }
-async function st(id,s){ await fetch('/api/apply',{method:'PUT',headers:{'content-type':'application/json','x-admin-key':KEY},body:JSON.stringify({act:'status',id,status:s})}); load(); }
+async function act(s,a){ await fetch('/api/poet',{method:'PUT',headers:{'content-type':'application/json','x-admin-key':KEY},body:JSON.stringify({act:a,s})}); load(); }
+async function pin(s,n){ if(!confirm(n+' 시인의 서랍 비밀번호를 새로 만들까요? (시인이 비밀번호를 잊었을 때)')) return; const r=await (await fetch('/api/poet',{method:'PUT',headers:{'content-type':'application/json','x-admin-key':KEY},body:JSON.stringify({act:'pin',s})})).json(); if(r.ok) alert('새 임시 비밀번호: '+r.pin+'\n시인께 알려 주세요.'); }
 start();
-</script></body></html>
+</script>
+</body></html>

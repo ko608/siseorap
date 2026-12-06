@@ -1,5 +1,5 @@
 // 작가 신청 받기 — KV 바인딩 이름: SUB
-const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8' } });
+import { J, sha, isAdmin } from '../_lib/util.js';
 
 export async function onRequestPost({ request, env }) {
   if (!env.SUB) return J({ ok: false, error: '저장소 연결 전이에요' }, 500);
@@ -25,13 +25,6 @@ export async function onRequestPost({ request, env }) {
 }
 
 // 관리자: 비밀번호는 처음 접속 때 정해서 KV에 해시로 저장 (ADMIN_KEY 환경변수가 있으면 그것도 허용)
-async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('siseorap:' + t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
-async function isAdmin(env, key) {
-  if (!key) return false;
-  if (env.ADMIN_KEY && key === env.ADMIN_KEY) return true;
-  const h = await env.SUB.get('admin:hash'); return !!h && h === await sha(key);
-}
-
 export async function onRequestGet({ request, env }) {
   const u = new URL(request.url);
   if (!env.SUB) return J({ ok: false, error: '저장소 연결 전이에요' }, 500);
