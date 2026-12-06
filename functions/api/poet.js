@@ -59,6 +59,16 @@ export async function onRequestPost({ request, env }) {
     return J({ ok: true, slug, token: t });
   }
 
+  if (d.act === 'loginPhone') {
+    if (!(await limit(env, 'lim:lp:' + ip, 10))) return J({ ok: false, error: '여러 번 틀렸어요. 1시간 뒤 다시 해 주세요' }, 429);
+    const phone = s(d.phone, 13).replace(/\D/g, ''), pin = s(d.pin, 40);
+    for (const x of (await index(env)).filter(x => x.phone === phone)) {
+      const p = await getPoet(env, x.slug);
+      if (p && p.pin === await sha(x.slug + ':' + pin)) { const t = rid(24); await env.SUB.put('sess:' + t, x.slug, { expirationTtl: 86400 * 30 }); return J({ ok: true, slug: x.slug, token: t }); }
+    }
+    return J({ ok: false, error: '연락처나 비밀번호가 맞지 않아요' }, 403);
+  }
+
   const slug = s(d.s, 40); const p = await getPoet(env, slug);
   if (!p) return J({ ok: false, error: '없는 서랍이에요' }, 404);
 

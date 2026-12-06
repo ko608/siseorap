@@ -282,6 +282,7 @@ async function load(){
   $('mgr').style.display=ME?'flex':'none'; $('loginBox').style.display=ME?'none':'block';
   renderList();
   if(ME && !POEMS.length) openEditor();
+  if(ME && location.hash==='#add'){ history.replaceState(null,'',location.pathname); go('shelf'); openEditor(); }
   if(ME && location.hash==='#new'){ history.replaceState(null,'',location.pathname); go('shelf'); }
 }
 function renderList(){

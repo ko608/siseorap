@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시 등록하기 · 시서랍</title><meta name="theme-color" content="#FFF4E6"><link rel="icon" href="/img/icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F6E9DA;color:#4A2E2A;font-family:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.wrap{max-width:480px;margin:0 auto;background:linear-gradient(180deg,#FFF6EA,#FDE7E4);min-height:100vh;padding:16px 18px 60px}
+a.back{display:inline-block;background:#fff;border-radius:18px;padding:7px 14px;color:#7A2E3B;text-decoration:none;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+h1{font-family:'Nanum Myeongjo',serif;font-size:28px;margin:22px 0 4px;color:#5A2F2B}
+p{color:#8A6B62;line-height:1.6}
+.box{background:#fff;border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 6px 16px rgba(120,70,40,.07)}
+label{display:block;font-size:14px;color:#8A6B62;margin:12px 0 4px}
+input{width:100%;border:1.5px solid #F0D5CB;border-radius:12px;padding:13px;font-size:17px;font-family:inherit}
+button{display:block;width:100%;border:0;border-radius:22px;background:#D9577A;color:#fff;font-size:20px;font-weight:700;padding:16px;margin-top:18px;font-family:inherit}
+.alt{text-align:center;margin-top:18px;font-size:15px}.alt a{color:#B0294F}
+</style></head><body><div class="wrap">
+<a class="back" href="/">← 시서랍</a>
+<h1>시 등록하기</h1>
+<p>시인 가입할 때 넣은 <b>연락처와 비밀번호</b>로 들어가면<br>내 서랍에 바로 시를 넣을 수 있어요.</p>
+<div class="box">
+  <label>연락처 (휴대폰)</label><input type="tel" id="phone" placeholder="010-0000-0000">
+  <label>내 서랍 비밀번호</label><input type="password" id="pin">
+  <button id="go">내 서랍으로 들어가기</button>
+</div>
+<div class="alt">아직 서랍이 없으신가요? <a href="/apply/">시인 가입하기</a><br><br><span style="color:#a08a83;font-size:13px">비밀번호를 잊으셨으면 ko608@naver.com 으로 알려 주세요</span></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+$('pin').addEventListener('keydown',e=>{ if(e.key==='Enter') $('go').click(); });
+$('go').onclick=async()=>{
+  const phone=$('phone').value.replace(/\D/g,''), pin=$('pin').value;
+  if(!/^01[016789]\d{7,8}$/.test(phone)) return alert('휴대폰 번호를 확인해 주세요');
+  if(!pin) return alert('비밀번호를 넣어 주세요');
+  $('go').disabled=true; $('go').textContent='들어가는 중…';
+  const r=await fetch('/api/poet',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({act:'loginPhone',phone,pin})}).then(r=>r.json()).catch(()=>({ok:false,error:'연결이 안 돼요'}));
+  if(!r.ok){ alert(r.error); $('go').disabled=false; $('go').textContent='내 서랍으로 들어가기'; return; }
+  localStorage.setItem('tk_'+r.slug,r.token); location.href='/p/'+r.slug+'#add';
+};
+</script></body></html>
