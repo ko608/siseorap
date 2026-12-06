@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>작가 신청 · 시서랍</title>
+<meta property="og:title" content="시서랍 작가 신청">
+<meta property="og:description" content="내 시에 그림과 음악, 목소리를 입혀 드려요. 첫 시 한 편은 무료.">
+<meta property="og:image" content="https://siseorap.com/img/og_home.jpg">
+<meta name="theme-color" content="#FFF4E6">
+<link rel="icon" href="/img/icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F6E9DA;color:#4A2E2A;font-family:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.wrap{max-width:480px;margin:0 auto;background:#FFF8EE;min-height:100vh;padding:16px 18px 60px}
+a.back{display:inline-block;background:#fff;border-radius:18px;padding:7px 14px;color:#7A2E3B;text-decoration:none;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+h1{font-family:'Nanum Myeongjo',serif;font-size:28px;margin:18px 0 4px;color:#5A2F2B}
+.lead{color:#8A6B62;margin:0 0 8px;line-height:1.6}
+.box{background:#fff;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 6px 16px rgba(120,70,40,.07)}
+.box h3{margin:0 0 10px;font-size:18px}.box h3 small{color:#B0627A;font-weight:400;font-size:13px}
+label.f{display:block;font-size:14px;color:#8A6B62;margin:10px 0 4px}
+input[type=text],input[type=tel],input[type=url],textarea{width:100%;border:1.5px solid #F0D5CB;border-radius:12px;padding:12px;font-size:16px;font-family:inherit;background:#FFFDFB}
+textarea{height:240px;font-family:'Nanum Myeongjo',serif;line-height:1.8;resize:vertical}
+.opt{display:flex;align-items:center;gap:10px;border:1.5px solid #F0D5CB;border-radius:14px;padding:12px;margin:8px 0;cursor:pointer;font-size:16px}
+.opt input{width:20px;height:20px;accent-color:#D9577A}
+.opt.sel{border-color:#D9577A;background:#FFF1F4}
+.opt span small{display:block;color:#8A6B62;font-size:13px}
+.opt button{margin-left:auto;border:0;background:#FFE9EF;color:#B0294F;border-radius:14px;padding:7px 12px;font-size:14px;font-family:inherit}
+#recBox{display:none;text-align:center;padding:10px;background:#FFF6EC;border-radius:14px;margin-top:6px}
+#recBtn{border:0;border-radius:30px;background:#D9577A;color:#fff;font-size:17px;padding:12px 22px;font-family:inherit}
+#recBtn.on{background:#7A2E3B}
+.price .opt b{margin-left:auto;font-size:17px;color:#5A2F2B}
+.send{display:block;width:100%;border:0;border-radius:22px;background:#D9577A;color:#fff;font-size:20px;font-weight:700;padding:17px;margin-top:18px;font-family:inherit;box-shadow:0 10px 22px rgba(217,87,122,.3)}
+.send:disabled{opacity:.6}
+.agree{font-size:14px;color:#6a5550;display:flex;gap:8px;align-items:flex-start;line-height:1.5;margin-top:12px}
+.done{display:none;text-align:center;padding:40px 10px}
+.done h2{font-family:'Nanum Myeongjo',serif;color:#5A2F2B}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">← 시서랍</a>
+  <div id="form">
+  <h1>작가 신청</h1>
+  <p class="lead">시 한 편을 보내 주시면 그림과 음악, 낭송을 입혀<br>나만의 시 페이지로 만들어 드려요.<br><b style="color:#B0294F">🎁 첫 시 한 편은 무료예요.</b></p>
+
+  <div class="box">
+    <h3>시인 정보</h3>
+    <label class="f">이름 또는 필명 *</label><input type="text" id="name" placeholder="예: 황건진">
+    <label class="f">연락처 (휴대폰) *</label><input type="tel" id="phone" placeholder="010-0000-0000">
+    <label class="f">시집 이름 <small>(있으면)</small></label><input type="text" id="book" placeholder="예: 비밀 수첩">
+    <label class="f">시집 구매 링크 <small>(있으면)</small></label><input type="url" id="link" placeholder="교보문고, 예스24 주소">
+  </div>
+
+  <div class="box">
+    <h3>시 <small>직접 쓰신 시만 올려 주세요</small></h3>
+    <label class="f">제목 *</label><input type="text" id="title">
+    <label class="f">본문 * <small>(줄 바꿈 그대로, 연 사이는 한 줄 띄우기)</small></label><textarea id="body"></textarea>
+  </div>
+
+  <div class="box" id="voice">
+    <h3>낭송</h3>
+    <label class="opt"><input type="radio" name="v" value="ai-f-calm"><span>AI 여자 · 차분한 목소리</span></label>
+    <label class="opt"><input type="radio" name="v" value="ai-f-clear"><span>AI 여자 · 맑은 목소리</span></label>
+    <label class="opt"><input type="radio" name="v" value="ai-m-deep"><span>AI 남자 · 중후한 목소리</span></label>
+    <label class="opt"><input type="radio" name="v" value="ai-m-warm"><span>AI 남자 · 따뜻한 목소리</span></label>
+    <label class="opt"><input type="radio" name="v" value="mine"><span>🎤 내 목소리로 직접 낭송<small>지금 바로 녹음할 수 있어요</small></span></label>
+    <div id="recBox"><button type="button" id="recBtn">● 녹음 시작</button><p id="recMsg" style="font-size:14px;color:#8A6B62;margin:8px 0 0">조용한 곳에서 천천히 읽어 주세요 (최대 5분)</p><audio id="recPlay" controls style="display:none;width:100%;margin-top:8px"></audio></div>
+    <label class="opt"><input type="radio" name="v" value="none" checked><span>낭송 없이 음악만</span></label>
+  </div>
+
+  <div class="box" id="music">
+    <h3>배경음악</h3>
+    <label class="opt"><input type="radio" name="m" value="m1" checked><span>애틋한 그리움</span><button type="button" data-p="/music/m1.mp3">▶ 듣기</button></label>
+    <label class="opt"><input type="radio" name="m" value="m2"><span>맑은 봄날</span><button type="button" data-p="/music/m2.mp3">▶ 듣기</button></label>
+    <label class="opt"><input type="radio" name="m" value="m3"><span>따뜻한 저녁</span><button type="button" data-p="/music/m3.mp3">▶ 듣기</button></label>
+    <label class="opt"><input type="radio" name="m" value="auto"><span>시에 맞게 골라 주세요</span></label>
+  </div>
+
+  <div class="box price" id="plan">
+    <h3>상품</h3>
+    <label class="opt"><input type="radio" name="p" value="free" checked><span>첫 시 무료 체험<small>처음 한 편만</small></span><b>0원</b></label>
+    <label class="opt"><input type="radio" name="p" value="basic"><span>기본<small>그림 + 음악</small></span><b>5,000원</b></label>
+    <label class="opt"><input type="radio" name="p" value="voice"><span>낭송<small>그림 + 음악 + 낭송</small></span><b>7,000원</b></label>
+    <label class="opt"><input type="radio" name="p" value="video"><span>영상<small>+ 카톡·유튜브용 짧은 영상</small></span><b>10,000원</b></label>
+  </div>
+
+  <label class="agree"><input type="checkbox" id="ok" style="width:20px;height:20px;accent-color:#D9577A;flex:none"> 제가 직접 쓴 시이며, 시서랍 페이지에 공개하는 데 동의합니다. 시의 권리는 시인에게 있어요.</label>
+  <button class="send" id="send">신청하기</button>
+  </div>
+
+  <div class="done" id="done">
+    <div style="font-size:60px">📮</div>
+    <h2>서랍에 잘 넣었어요</h2>
+    <p style="line-height:1.7;color:#6a5550">하루 안에 연락드릴게요.<br>완성된 시 페이지 주소를 문자로 보내 드려요.</p>
+    <a class="back" href="/" style="margin-top:14px">시서랍 홈으로</a>
+  </div>
+</div>
+<audio id="pre"></audio>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.opt input').forEach(i=>i.addEventListener('change',()=>{
+  document.querySelectorAll(`input[name="${i.name}"]`).forEach(x=>x.closest('.opt').classList.toggle('sel',x.checked));
+  if(i.name==='v') $('recBox').style.display = i.value==='mine' && i.checked ? 'block':'none';
+}));
+document.querySelectorAll('.opt input:checked').forEach(i=>i.closest('.opt').classList.add('sel'));
+const pre=$('pre'); let preBtn=null;
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=e=>{ e.preventDefault();
+  if(preBtn===b){ pre.pause(); b.textContent='▶ 듣기'; preBtn=null; return; }
+  if(preBtn) preBtn.textContent='▶ 듣기'; pre.src=b.dataset.p; pre.currentTime=0; pre.play(); b.textContent='■ 멈춤'; preBtn=b; });
+
+/* 녹음 */
+let rec=null, chunks=[], recData=null, recTimer=null;
+$('recBtn').onclick=async()=>{
+  if(rec && rec.state==='recording'){ rec.stop(); return; }
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true});
+    chunks=[]; rec=new MediaRecorder(st);
+    rec.ondataavailable=e=>chunks.push(e.data);
+    rec.onstop=()=>{ st.getTracks().forEach(t=>t.stop()); clearTimeout(recTimer);
+      const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'}); $('recPlay').src=URL.createObjectURL(blob); $('recPlay').style.display='block';
+      const fr=new FileReader(); fr.onload=()=>{ recData=fr.result; }; fr.readAsDataURL(blob);
+      $('recBtn').classList.remove('on'); $('recBtn').textContent='● 다시 녹음'; $('recMsg').textContent='들어 보시고 괜찮으면 그대로 신청하세요'; };
+    rec.start(); $('recBtn').classList.add('on'); $('recBtn').textContent='■ 녹음 끝내기'; $('recMsg').textContent='녹음 중이에요…';
+    recTimer=setTimeout(()=>rec.state==='recording'&&rec.stop(),300000);
+  }catch(e){ alert('마이크를 쓸 수 없어요. 휴대폰 설정에서 마이크를 허용해 주세요.'); }
+};
+
+$('send').onclick=async()=>{
+  const v=n=>document.querySelector(`input[name="${n}"]:checked`).value;
+  const d={name:$('name').value.trim(),phone:$('phone').value.replace(/\D/g,''),book:$('book').value.trim(),link:$('link').value.trim(),
+    title:$('title').value.trim(),body:$('body').value.replace(/\r/g,'').trim(),voice:v('v'),music:v('m'),plan:v('p')};
+  if(!d.name) return alert('이름 또는 필명을 적어 주세요');
+  if(!/^01[016789]\d{7,8}$/.test(d.phone)) return alert('휴대폰 번호를 확인해 주세요');
+  if(!d.title||!d.body) return alert('시 제목과 본문을 적어 주세요');
+  if(d.voice==='mine' && !recData) return alert('낭송을 먼저 녹음해 주세요');
+  if(!$('ok').checked) return alert('맨 아래 동의에 체크해 주세요');
+  if(d.voice==='mine') d.rec=recData;
+  $('send').disabled=true; $('send').textContent='보내는 중…';
+  try{
+    const r=await fetch('/api/apply',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});
+    const j=await r.json(); if(!j.ok) throw new Error(j.error||'오류');
+    $('form').style.display='none'; $('done').style.display='block'; scrollTo(0,0);
+  }catch(e){ alert('보내지 못했어요: '+e.message+'\n잠시 뒤 다시 해 주세요'); $('send').disabled=false; $('send').textContent='신청하기'; }
+};
+</script>
+</body>
+</html>

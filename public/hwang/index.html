@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>황건진 시인의 서랍</title>
+<meta property="og:title" content="황건진 시인의 서랍 · 시서랍"><meta property="og:description" content="시집 『비밀 수첩』 속 시를 그림과 음악, 목소리로"><meta property="og:image" content="https://siseorap.com/img/og_hwang.jpg"><meta property="og:url" content="https://siseorap.com/hwang/"><meta name="description" content="시집 『비밀 수첩』 속 시를 그림과 음악, 목소리로"><link rel="icon" href="/img/icon.png"><meta name="theme-color" content="#FFF4E6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#4A2E2A;--soft:#8A6B62;--rose:#D9577A;--cream:#FFF8EE;--wood:#B9835A;--wood2:#9C6A44}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#F6E9DA;color:var(--ink);font-family:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.app{max-width:480px;margin:0 auto;min-height:100%;position:relative;overflow:hidden;background:var(--cream)}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+button{font-family:inherit;cursor:pointer}
+/* 표지 */
+#cover{background:linear-gradient(180deg,#FFF6EA 0%,#FDE7E4 55%,#F8D9C8 100%);align-items:center;justify-content:center;text-align:center;padding:28px}
+.brand{font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:44px;letter-spacing:2px;margin:0;color:#5A2F2B}
+.sub{color:var(--soft);font-size:17px;margin:10px 0 34px;line-height:1.6}
+.drawer{width:260px;margin:0 auto 34px;position:relative;height:170px}
+.cab{position:absolute;inset:0;border-radius:14px;background:linear-gradient(180deg,var(--wood),var(--wood2));box-shadow:0 18px 30px rgba(120,70,40,.25),inset 0 2px 0 rgba(255,255,255,.25)}
+.cab:before{content:"";position:absolute;left:14px;right:14px;top:14px;height:62px;border-radius:8px;background:rgba(0,0,0,.12)}
+.cab:after{content:"";position:absolute;left:14px;right:14px;bottom:14px;height:62px;border-radius:8px;background:rgba(0,0,0,.12)}
+.front{position:absolute;left:14px;right:14px;top:14px;height:62px;border-radius:8px;background:linear-gradient(180deg,#C99467,#AE7A50);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);transition:transform 1.1s cubic-bezier(.2,.8,.2,1),box-shadow 1.1s;z-index:3}
+.front i{position:absolute;left:50%;top:50%;width:46px;height:8px;margin:-4px 0 0 -23px;border-radius:6px;background:#F3D9A4;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.papers{position:absolute;left:30px;right:30px;top:20px;height:50px;z-index:2;transition:transform 1.1s .25s cubic-bezier(.2,.8,.2,1),opacity .6s .25s;opacity:0}
+.papers b{position:absolute;width:70px;height:88px;background:#FFFDF8;border-radius:4px;box-shadow:0 4px 10px rgba(0,0,0,.15);font-family:'Nanum Myeongjo',serif;font-size:11px;line-height:1.5;color:#6b4b44;padding:8px;text-align:left;font-weight:400}
+.papers b:nth-child(1){left:6px;transform:rotate(-12deg)}
+.papers b:nth-child(2){left:66px;transform:rotate(3deg);top:-8px}
+.papers b:nth-child(3){left:128px;transform:rotate(14deg)}
+.open .front{transform:translateY(64px) scale(1.04);box-shadow:0 22px 28px rgba(90,50,25,.35)}
+.open .papers{transform:translateY(-96px);opacity:1}
+.big{border:0;border-radius:30px;background:var(--rose);color:#fff;font-size:20px;font-weight:700;padding:16px 38px;box-shadow:0 10px 22px rgba(217,87,122,.35)}
+.tiny{font-size:13px;color:var(--soft);margin-top:22px;line-height:1.6}
+/* 서랍(목록) */
+#shelf{background:linear-gradient(180deg,#FFF8EE,#FCEFE6);overflow-y:auto}
+.top{display:flex;align-items:center;gap:10px;padding:18px 18px 6px}
+.top h2{font-family:'Nanum Myeongjo',serif;font-size:24px;margin:0;font-weight:800}
+.back{border:0;background:#fff;border-radius:50%;width:38px;height:38px;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.poet{margin:12px 18px 6px;display:flex;gap:14px;align-items:center;background:#fff;border-radius:18px;padding:14px;box-shadow:0 6px 16px rgba(120,70,40,.08)}
+.poet img.ph{object-fit:cover;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.book{margin:10px 18px 4px;display:flex;gap:14px;background:linear-gradient(135deg,#F3ECFF,#FFF4F8);border-radius:18px;padding:14px;box-shadow:0 6px 16px rgba(90,60,140,.1)}
+.book img{width:78px;height:116px;object-fit:cover;border-radius:6px;box-shadow:0 6px 14px rgba(60,30,100,.3);flex:none}
+.book b{font-family:'Nanum Myeongjo',serif;font-size:19px;color:#4B2A7A;display:block}.book span{font-size:13px;color:#8A6B9A}.book p{margin:6px 0 8px;font-size:14px;color:#5a4a6a;line-height:1.5}
+.book a{display:inline-block;background:#6A43B0;color:#fff;border-radius:18px;padding:7px 14px;font-size:14px;text-decoration:none}
+.empty{margin:26px auto 0;max-width:340px;background:rgba(255,255,255,.9);border-radius:18px;padding:18px;box-shadow:0 6px 18px rgba(90,40,30,.12);font-size:15px;line-height:1.6;color:#5a3d37}
+.empty textarea{width:100%;height:230px;margin-top:10px;border:1.5px solid #F0C2CE;border-radius:12px;padding:12px;font-family:'Nanum Myeongjo',serif;font-size:16px;line-height:1.8;resize:vertical}
+.empty button{margin-top:10px;border:0;border-radius:22px;background:var(--rose);color:#fff;font-size:17px;font-weight:700;padding:12px 26px}
+.edit{border:0;background:rgba(255,255,255,.85);border-radius:16px;padding:6px 12px;font-size:13px;color:#8A6B62;margin-top:8px}
+.poet .ph{width:62px;height:62px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#fff,#F7C9C9 60%,#E8A3AE);display:flex;align-items:center;justify-content:center;font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:22px;color:#7A2E3B}
+.poet h3{margin:0 0 4px;font-size:19px}.poet p{margin:0;color:var(--soft);font-size:14px;line-height:1.5}
+.list{padding:8px 18px 30px}
+.card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;background:#fff;border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 4px 12px rgba(120,70,40,.07)}
+.card svg{width:64px;height:84px;border-radius:10px;flex:none}
+.card h4{margin:0 0 4px;font-family:'Nanum Myeongjo',serif;font-size:19px;color:var(--ink)}
+.card span{font-size:13px;color:var(--soft)}
+.card em{margin-left:auto;font-style:normal;color:var(--rose);font-size:22px}
+.cta{margin:8px 18px 28px;padding:18px;border-radius:18px;background:#FFEFF2;border:1.5px dashed #F0A9BA;text-align:center;line-height:1.6}
+.cta b{display:block;font-size:18px;margin-bottom:4px;color:#7A2E3B}
+.cta button{margin-top:10px;border:0;border-radius:22px;background:#fff;color:var(--rose);font-weight:700;padding:10px 20px;font-size:15px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+/* 시 보기 */
+#reader{background:#FFF8EE}
+#art{position:absolute;inset:0}
+#art svg{width:100%;height:100%;display:block}
+.veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,250,244,.15),rgba(255,250,244,.55) 35%,rgba(255,250,244,.72) 70%,rgba(255,250,244,.85))}
+.rtop{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:16px 16px 0}
+.pill{border:0;background:rgba(255,255,255,.85);border-radius:20px;padding:8px 14px;font-size:14px;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.poem{position:relative;z-index:2;flex:1;overflow-y:auto;padding:22px 30px 150px;text-align:center}
+.poem h1{font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:30px;margin:18px 0 6px;color:#4B2523}
+.poem .who{font-size:15px;color:#7d5c55;margin-bottom:26px}
+.poem .ln{font-family:'Nanum Myeongjo',serif;font-size:21px;line-height:1.95;color:#3E2522;opacity:0;transform:translateY(8px);transition:opacity 1s,transform 1s,color .6s,background .6s;border-radius:6px;padding:0 4px;display:inline-block}
+.poem .ln.show{opacity:1;transform:none}
+.poem .ln.now{background:rgba(255,235,160,.75)}
+.poem .gap{height:22px}
+.poem .end{margin-top:34px;opacity:0;transition:opacity 1.2s}
+.poem .end.show{opacity:1}
+.buy{display:inline-block;border-radius:22px;background:#fff;color:#7A2E3B;padding:10px 18px;font-size:15px;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.08);margin:6px}
+.bar{position:absolute;z-index:3;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));background:rgba(255,255,255,.93);border-radius:22px;box-shadow:0 10px 30px rgba(90,40,30,.18);padding:12px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}
+.bar button{border:0;background:#FFF4EC;border-radius:14px;padding:10px 4px;font-size:13px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:3px}
+.bar button b{font-size:21px;line-height:1}
+.bar .play{grid-column:1/-1;background:var(--rose);color:#fff;font-size:18px;font-weight:700;flex-direction:row;justify-content:center;gap:8px;padding:13px}
+.bar .play.on{background:#7A2E3B}
+.bar button.act{background:#FFE1EA;color:#B0294F}
+.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(60,30,30,.9);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .3s;z-index:9;pointer-events:none}
+.toast.on{opacity:1}
+.home{position:absolute;top:16px;left:16px;background:rgba(255,255,255,.85);border-radius:18px;padding:7px 14px;font-size:14px;color:#7A2E3B;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 표지 -->
+  <section id="cover" class="screen on"><a class="home" href="/">← 시서랍</a>
+    <p class="brand">시인의 서랍</p>
+    <p class="sub"><b style="font-family:'Nanum Myeongjo',serif;font-size:22px;color:#5A2F2B">황건진 시인</b><br>시집 『비밀 수첩』 속 시를<br>그림과 음악, 목소리로 꺼내 드려요</p>
+    <div class="drawer" id="drawer">
+      <div class="cab"></div>
+      <div class="papers"><b>봄<br><br>오는 봄</b><b>비밀<br>수첩</b><b>천연<br>天緣</b></div>
+      <div class="front"><i></i></div>
+    </div>
+    <button class="big" id="openBtn">서랍 열기</button>
+    <p class="tiny">시집 『비밀 수첩』(이든북) · 시인의 서랍 샘플</p>
+  </section>
+
+  <!-- 시인 서랍 -->
+  <section id="shelf" class="screen">
+    <div class="top"><button class="back" data-go="cover">←</button><h2>황건진 시인의 서랍</h2></div>
+    <div class="poet"><img class="ph" src="/img/h_face.jpg" alt=""><div><h3>황건진 <small style="font-size:14px;color:#8A6B62">(dream)</small></h3><p>경북 영양 출생 · 충북대 국어국문학과 졸업<br>한국문학시대 등단 · 대전문인총연합회 회원</p></div></div><div class="book"><img src="/img/h_cover.jpg" alt=""><div><b>『비밀 수첩』</b><span>이든시인선 183 · 이든북</span><p>시가 꽃피어서 사랑이 꽃피는<br>더 아름다운 세상을 위해</p><a href="#" onclick="toast('정식판에선 서점 구매 페이지로 연결돼요');return false">📖 시집 사러 가기</a></div></div>
+    <div class="list" id="list"></div>
+    <div class="cta"><b>다른 시인의 시도 서랍에 넣어 볼까요?</b>시 한 편이면 그림·음악·낭송을 입혀<br>나만의 시 페이지를 만들어 드려요.<br><button id="askBtn">작가 신청하기</button></div>
+  </section>
+
+  <!-- 시 읽기 -->
+  <section id="reader" class="screen">
+    <div id="art"></div><div class="veil"></div>
+    <div class="rtop"><button class="pill" data-go="shelf">← 서랍</button><span class="pill" id="mood"></span></div>
+    <div class="poem" id="poem"></div>
+    <div class="bar">
+      <button class="play" id="playBtn"><span id="playIco">▶</span><span id="playTxt">음악과 함께 낭송 듣기</span></button>
+      <button id="musicBtn"><b>🎵</b>음악만</button>
+      <button id="markBtn"><b>♡</b>책갈피</button>
+      <button id="shareBtn"><b>💌</b>보내기</button>
+      <button id="nextBtn"><b>→</b>다음 시</button>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<audio id="aud" loop preload="auto"></audio>
+
+<script>
+const POEMS = [{"id": "bom", "title": "봄", "mood": "설레는 봄", "bg": "azalea", "m": 1}, {"id": "geurim", "title": "다 그릴 수 없는 너", "mood": "그리움", "bg": "mountain", "m": 0}, {"id": "sucheop", "title": "비밀 수첩", "mood": "간직한 사랑", "bg": "stars", "m": 0}, {"id": "gido", "title": "기도", "mood": "고요한 기도", "bg": "candle", "m": 2}, {"id": "nagyeop", "title": "낙엽", "mood": "떠나는 가을", "bg": "leaves", "m": 0}, {"id": "pyeonji", "title": "편지", "mood": "설레는 마음", "bg": "river", "m": 1}, {"id": "sawol", "title": "4월", "mood": "봄날의 기다림", "bg": "azalea", "m": 2}, {"id": "cheonyeon", "title": "천연(天緣)", "mood": "하늘이 맺은 인연", "bg": "mountain", "m": 2}, {"id": "oneunbom", "title": "오는 봄", "mood": "반가운 봄", "bg": "snow", "m": 1}];
+const MUSIC = ['/music/m1.mp3','/music/m2.mp3','/music/m3.mp3'];
+const getLines=id=>{try{const t=localStorage.getItem('hwang_'+id);return t?t.replace(/\r/g,'').split('\n').map(s=>s.trim()):[];}catch(e){return [];}};
+const setLines=(id,t)=>{try{localStorage.setItem('hwang_'+id,t);}catch(e){}};
+const $ = (id) => document.getElementById(id);
+let cur = 0, playing = false, musicOnly = false, speakTimer = null, speakIdx = 0;
+const marks = (() => { try { return JSON.parse(localStorage.getItem('poet_marks') || '[]'); } catch (e) { return []; } })();
+function saveMarks(){ try { localStorage.setItem('poet_marks', JSON.stringify(marks)); } catch (e) {} }
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),1800); }
+function go(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); if(id!=='reader') stopAll(); }
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+/* ── 시마다 다른 밝은 그림 (SVG) ── */
+let ART_N=0;
+function art(kind, small){
+  const W=400,H=700, r=(a,b)=>a+Math.random()*(b-a), u='g'+(ART_N++);
+  let s='';
+  if(kind==='azalea'){
+    s+=`<defs><linearGradient id="${u}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9EF"/><stop offset=".55" stop-color="#FFF6EC"/><stop offset="1" stop-color="#FBD3DD"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${u}sky)"/>`;
+    s+=`<circle cx="352" cy="62" r="38" fill="#FFF3D6" opacity=".9"/>`;
+    s+=`<path d="M0 420 Q120 340 230 400 T400 380 V700 H0Z" fill="#F7C2CF"/><path d="M0 500 Q140 430 260 490 T400 470 V700 H0Z" fill="#F3A7BC"/><path d="M0 590 Q160 520 300 590 T400 580 V700 H0Z" fill="#EE8FA9"/>`;
+    s+=`<path d="M180 700 C190 620 220 560 260 470" stroke="#FFF4EE" stroke-width="22" fill="none" opacity=".75" stroke-linecap="round"/>`;
+    for(let i=0;i<46;i++){const x=r(0,W),y=r(400,690),c=['#E7457A','#F06A93','#D93A6E','#F59AB5'][i%4],z=r(5,10);
+      s+=`<g transform="translate(${x} ${y}) rotate(${r(0,360)})">${[0,72,144,216,288].map(a=>`<ellipse rx="${z}" ry="${z*.55}" cx="${z*.8}" transform="rotate(${a})" fill="${c}" opacity=".9"/>`).join('')}<circle r="${z*.25}" fill="#FFE27A"/></g>`;}
+    for(let i=0;i<22;i++) s+=`<ellipse cx="${r(0,W)}" cy="${r(0,420)}" rx="5" ry="3" fill="#F48FB1" opacity="${r(.4,.8)}" transform="rotate(${r(0,180)} 0 0)"><animateTransform attributeName="transform" type="translate" values="0 0;${r(-30,30)} ${r(60,140)}" dur="${r(6,11)}s" repeatCount="indefinite"/></ellipse>`;
+  }
+  if(kind==='mountain'){
+    s+=`<defs><linearGradient id="${u}sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9F6FF"/><stop offset=".6" stop-color="#FFFBEF"/><stop offset="1" stop-color="#E7F4DF"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${u}sky2)"/>`;
+    s+=`<path d="M-20 380 L90 250 L170 330 L260 210 L420 370 V700 H-20Z" fill="#CFE6D6"/><path d="M-20 450 L70 350 L160 420 L280 320 L420 440 V700 H-20Z" fill="#B3DABE"/><path d="M-20 540 Q120 470 220 520 T420 510 V700 H-20Z" fill="#9CCDA8"/>`;
+    for(let i=0;i<3;i++) s+=`<ellipse cx="${r(40,360)}" cy="${r(280,420)}" rx="${r(60,110)}" ry="14" fill="#fff" opacity=".55"><animate attributeName="cx" values="0;400" dur="${r(30,50)}s" repeatCount="indefinite"/></ellipse>`;
+    for(let i=0;i<34;i++){const x=r(0,W),y=r(520,690),c=['#FFFFFF','#FFE680','#F9B8D0','#C8B6FF'][i%4];
+      s+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+18}" stroke="#7FB58C" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r(3,6)}" fill="${c}"/>`;}
+    s+=`<g transform="translate(300 300)"><path d="M0 0 q8 -8 16 0 q-8 4 -16 0" fill="#6E8FB8"><animateTransform attributeName="transform" type="translate" values="0 0;-160 -40;-320 10" dur="14s" repeatCount="indefinite"/></path></g>`;
+  }
+  if(kind==='river'){
+    s+=`<defs><linearGradient id="${u}sky3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1D9"/><stop offset=".5" stop-color="#FFE7C2"/><stop offset="1" stop-color="#FFD9A0"/></linearGradient><linearGradient id="${u}riv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE3F2"/><stop offset="1" stop-color="#8EC9E2"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${u}sky3)"/>`;
+    s+=`<circle cx="48" cy="70" r="36" fill="#FFF6DE"/>`;
+    s+=`<path d="M0 470 Q200 430 400 460 V560 Q200 530 0 570Z" fill="url(#${u}riv)"/>`;
+    for(let i=0;i<10;i++) s+=`<rect x="${r(0,360)}" y="${r(470,550)}" width="${r(20,50)}" height="2" rx="1" fill="#fff" opacity=".8"><animate attributeName="opacity" values=".2;.9;.2" dur="${r(2,4)}s" repeatCount="indefinite"/></rect>`;
+    s+=`<path d="M0 560 Q200 530 400 555 V700 H0Z" fill="#F4D58A"/>`;
+    for(let i=0;i<70;i++) s+=`<circle cx="${r(0,W)}" cy="${r(570,700)}" r="${r(.8,2.2)}" fill="#FFF3B0"><animate attributeName="opacity" values="1;.2;1" dur="${r(1.5,3.5)}s" repeatCount="indefinite"/></circle>`;
+    for(let i=0;i<26;i++){const x=r(250,400),h=r(70,150);s+=`<path d="M${x} 470 q${r(-10,10)} ${-h/2} ${r(-20,20)} ${-h}" stroke="#C9A25A" stroke-width="3" fill="none"><animateTransform attributeName="transform" type="rotate" values="0 ${x} 470;${r(-4,4)} ${x} 470;0 ${x} 470" dur="${r(3,5)}s" repeatCount="indefinite"/></path><ellipse cx="${x}" cy="${470-h}" rx="4" ry="12" fill="#E2C27C"/>`;}
+    s+=`<path d="M40 470 h70 l-8 -40 h-54z" fill="#E9B984"/><path d="M30 432 l45 -34 l45 34z" fill="#C97F55"/><rect x="66" y="446" width="14" height="24" fill="#8C5A3C"/>`;
+  }
+  if(kind==='stars'){ /* 밝은 저녁 하늘 + 은하수 + 별꽃 */
+    s+=`<defs><linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DCD3FF"/><stop offset=".5" stop-color="#FBE3F1"/><stop offset="1" stop-color="#FFEBD6"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${u}s)"/>`;
+    s+=`<path d="M-20 120 Q200 260 420 160" stroke="#FFFFFF" stroke-width="70" fill="none" opacity=".45"/>`;
+    for(let i=0;i<60;i++){const x=r(0,W),y=r(0,460),z=r(1.5,4);s+=`<path d="M${x} ${y-z*2} L${x+z*.5} ${y-z*.5} L${x+z*2} ${y} L${x+z*.5} ${y+z*.5} L${x} ${y+z*2} L${x-z*.5} ${y+z*.5} L${x-z*2} ${y} L${x-z*.5} ${y-z*.5}Z" fill="${['#FFF6B8','#FFFFFF','#FFD3E8'][i%3]}"><animate attributeName="opacity" values="1;.3;1" dur="${r(1.5,4)}s" repeatCount="indefinite"/></path>`;}
+    s+=`<path d="M0 560 Q200 500 400 550 V700 H0Z" fill="#E9D7F5"/><path d="M0 610 Q220 570 400 610 V700 H0Z" fill="#DCC5EE"/>`;
+    for(let i=0;i<30;i++) s+=`<circle cx="${r(0,W)}" cy="${r(570,690)}" r="${r(2,4)}" fill="#fff"/>`;
+    s+=`<g transform="translate(90 520) rotate(-8)"><rect width="74" height="96" rx="6" fill="#8E6CCB"/><rect x="8" width="66" height="96" rx="4" fill="#A585DF"/><circle cx="42" cy="44" r="10" fill="#FFE27A"/></g>`;
+  }
+  if(kind==='candle'){ /* 따뜻한 촛불 */
+    s+=`<defs><radialGradient id="${u}c" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#FFF4D2"/><stop offset=".5" stop-color="#FFE8C8"/><stop offset="1" stop-color="#F9D8C4"/></radialGradient><radialGradient id="${u}g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF7C2" stop-opacity=".95"/><stop offset="1" stop-color="#FFF7C2" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#${u}c)"/>`;
+    [[110,520,1],[200,500,1.25],[290,530,.9]].forEach(([x,y,k],j)=>{
+      s+=`<circle cx="${x}" cy="${y-60*k}" r="${70*k}" fill="url(#${u}g)"><animate attributeName="r" values="${70*k};${78*k};${70*k}" dur="${2+j*.4}s" repeatCount="indefinite"/></circle>`;
+      s+=`<rect x="${x-16*k}" y="${y-20*k}" width="${32*k}" height="${120*k}" rx="6" fill="#FFFDF6" stroke="#F1DCC0"/>`;
+      s+=`<path d="M${x} ${y-62*k} q${12*k} ${22*k} 0 ${38*k} q${-12*k} ${-16*k} 0 ${-38*k}" fill="#FFB347"><animateTransform attributeName="transform" type="rotate" values="-4 ${x} ${y-24*k};4 ${x} ${y-24*k};-4 ${x} ${y-24*k}" dur="${1.4+j*.3}s" repeatCount="indefinite"/></path>`;});
+    s+=`<rect y="630" width="${W}" height="70" fill="#F2D3B8"/>`;
+    for(let i=0;i<18;i++) s+=`<circle cx="${r(0,W)}" cy="${r(60,380)}" r="${r(1.5,3)}" fill="#FFE9A8"><animate attributeName="cy" values="${r(300,380)};${r(40,120)}" dur="${r(8,14)}s" repeatCount="indefinite"/></circle>`;
+  }
+  if(kind==='leaves'){ /* 금빛 가을 거리, 떨어지는 낙엽 */
+    s+=`<defs><linearGradient id="${u}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3DA"/><stop offset=".6" stop-color="#FFE3B8"/><stop offset="1" stop-color="#F9CC94"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${u}l)"/>`;
+    [[60,300],[340,260]].forEach(([x,y])=>{ s+=`<rect x="${x-6}" y="${y}" width="12" height="${560-y}" fill="#B98559"/>`; for(let k=0;k<40;k++) s+=`<circle cx="${x+r(-70,70)}" cy="${y+r(-70,40)}" r="${r(14,26)}" fill="${['#F6B33C','#F08A3E','#FFD15C','#E9743A'][k%4]}" opacity=".9"/>`; });
+    s+=`<path d="M0 560 L400 540 V700 H0Z" fill="#EEC08A"/><path d="M150 700 L190 545 L230 545 L290 700Z" fill="#F7DDB5"/>`;
+    for(let i=0;i<26;i++){const x=r(0,W),c=['#F08A3E','#F6B33C','#E9743A','#D9612F'][i%4];
+      s+=`<path d="M0 -8 C7 -4 7 4 0 8 C-7 4 -7 -4 0 -8Z" fill="${c}"><animateMotion dur="${r(7,13)}s" begin="-${r(0,10)}s" repeatCount="indefinite" path="M${x} -20 q${r(-60,60)} 200 ${r(-80,80)} 380 t${r(-60,60)} 340" rotate="auto"/></path>`;}
+  }
+  if(kind==='snow'){ /* 하얀 눈 마당, 매화, 작은 집 */
+    s+=`<defs><linearGradient id="${u}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6F3FF"/><stop offset=".6" stop-color="#FFF9F2"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${u}w)"/>`;
+    s+=`<circle cx="330" cy="90" r="40" fill="#FFF1C9"/>`;
+    s+=`<path d="M200 470 h140 v-70 h-140z" fill="#F5D6B3"/><path d="M185 405 l85 -55 l85 55z" fill="#D98C6A"/><rect x="255" y="425" width="28" height="45" fill="#FFDB8A"/><path d="M180 404 l90 -58 l92 58" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+    s+=`<path d="M0 470 Q200 440 400 470 V700 H0Z" fill="#FFFFFF"/><path d="M0 470 Q200 440 400 470" stroke="#DCEBF7" stroke-width="3" fill="none"/>`;
+    s+=`<path d="M70 470 C70 400 40 360 60 300 M60 360 C90 340 110 330 130 300 M52 330 C30 310 20 290 18 270" stroke="#8B5E4A" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+    for(let i=0;i<24;i++) s+=`<circle cx="${r(10,140)}" cy="${r(265,380)}" r="${r(4,7)}" fill="${['#F48FB1','#F8BBD0','#EC6A92'][i%3]}"/>`;
+    for(let i=0;i<9;i++){const x=r(110,190),y=r(500,660);s+=`<ellipse cx="${x}" cy="${y}" rx="7" ry="4" fill="#E3EEF8"/><ellipse cx="${x+18}" cy="${y-6}" rx="7" ry="4" fill="#E3EEF8"/>`;}
+    for(let i=0;i<50;i++) s+=`<circle r="${r(1.5,3.5)}" fill="#fff" stroke="#DCE8F3" stroke-width=".5"><animateMotion dur="${r(8,16)}s" begin="-${r(0,14)}s" repeatCount="indefinite" path="M${r(0,W)} -10 q${r(-30,30)} 360 ${r(-40,40)} 720"/></circle>`;
+  }
+  if(kind==='field'){ /* 고향 들판, 실개천, 초가집, 황소 */
+    s+=`<defs><linearGradient id="${u}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFEFD0"/><stop offset=".55" stop-color="#FFE2AE"/><stop offset="1" stop-color="#F6D48C"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${u}f)"/>`;
+    s+=`<circle cx="320" cy="120" r="44" fill="#FFF6D8"/>`;
+    s+=`<path d="M-20 400 Q120 340 240 380 T420 360 V700 H-20Z" fill="#E9CB7E"/><path d="M-20 470 Q160 420 300 460 T420 450 V700 H-20Z" fill="#E2BC62"/>`;
+    s+=`<path d="M400 470 C300 500 260 520 220 560 S120 640 60 700 H0 V690 C70 630 160 560 230 520 S330 480 400 455Z" fill="#AEDCEB"/>`;
+    for(let i=0;i<8;i++) s+=`<rect x="${r(90,330)}" y="${r(490,640)}" width="${r(14,30)}" height="2" fill="#fff" opacity=".8"><animate attributeName="opacity" values=".2;.9;.2" dur="${r(2,4)}s" repeatCount="indefinite"/></rect>`;
+    s+=`<path d="M60 440 h90 v-46 h-90z" fill="#F2D2A6"/><path d="M48 398 q57 -52 114 0z" fill="#C9A15A"/><rect x="94" y="412" width="18" height="28" fill="#8C5A3C"/>`;
+    s+=`<g transform="translate(250 395)"><ellipse cx="30" cy="22" rx="32" ry="16" fill="#C98A4B"/><ellipse cx="12" cy="20" rx="8" ry="10" fill="#E8B57A"/><circle cx="62" cy="14" r="11" fill="#C98A4B"/><path d="M58 4 l-4 -8 M68 4 l4 -8" stroke="#8B5E3C" stroke-width="3"/>${[6,18,40,52].map(x=>`<rect x="${x}" y="32" width="5" height="16" fill="#A8703C"/>`).join('')}</g>`;
+    for(let i=0;i<30;i++){const x=r(0,W),y=r(600,690);s+=`<path d="M${x} ${y} q2 -14 0 -26" stroke="#C9A04A" stroke-width="2" fill="none"><animateTransform attributeName="transform" type="rotate" values="0 ${x} ${y};4 ${x} ${y};0 ${x} ${y}" dur="${r(2.5,4.5)}s" repeatCount="indefinite"/></path>`;}
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+}
+
+/* ── 목록 ── */
+function refreshList(){ $('list').innerHTML = POEMS.map((p,i)=>`<button class="card" data-i="${i}">${art(p.bg)}<div><h4>${p.title}</h4><span>${p.mood}${getLines(p.id).length?' · 🎵 준비됨':' · 시 넣기 전'}</span></div><em>›</em></button>`).join('');
+$('list').querySelectorAll('.card').forEach(c=>c.onclick=()=>openPoem(+c.dataset.i)); }
+refreshList();
+function editPoem(){ const p=POEMS[cur]; const old=getLines(p.id).join('\n'); stopAll(); setLines(p.id,''); openPoem(cur); $('ta').value=old; }
+$('openBtn').onclick=()=>{ $('drawer').classList.add('open'); setTimeout(()=>go('shelf'),1500); };
+$('askBtn').onclick=()=>location.href='/apply/';
+
+/* ── 시 열기 ── */
+function openPoem(i){
+  stopAll(); cur=i; const p=POEMS[i];
+  $('art').innerHTML=art(p.bg); $('mood').textContent='🎵 '+p.mood;
+  const L=getLines(p.id); let h=`<h1>${p.title}</h1><div class="who">황건진</div>`, n=0;
+  if(!L.length){ h+=`<div class="empty" id="end">이 시는 아직 서랍이 비어 있어요.<br>시집을 보며 시를 그대로 옮겨 적어 주세요.<br><small>줄 바꿈은 그대로, 연 사이는 한 줄 띄우기</small><textarea id="ta" placeholder="여기에 시를 적어 주세요"></textarea><button id="saveBtn">서랍에 넣기</button><p style="font-size:12px;color:#9a7f78;margin:8px 0 0">이 휴대폰에만 저장돼요</p></div>`; $('poem').innerHTML=h; $('aud').src=MUSIC[p.m]; go('reader'); $('saveBtn').onclick=()=>{ const t=$('ta').value.trim(); if(!t){toast('시를 먼저 적어 주세요');return;} setLines(p.id,t); refreshList(); openPoem(i); toast('서랍에 넣었어요 ✨'); }; return; }
+  L.forEach(l=>{ h+= l ? `<div><span class="ln" data-n="${n++}">${l}</span></div>` : '<div class="gap"></div>'; });
+  h+=`<div class="end" id="end"><p style="color:#7d5c55;font-size:15px">— 시집 『비밀 수첩』 중에서 —</p><a class="buy" href="#" onclick="toast('정식판에선 시집 구매 페이지로 연결돼요');return false">📖 시집 사러 가기</a><a class="buy" href="#" onclick="document.getElementById('nextBtn').click();return false">다음 시 →</a><br><button class="edit" onclick="editPoem()">✏️ 시 고치기</button></div>`;
+  $('poem').innerHTML=h; $('poem').scrollTop=0;
+  $('aud').src=MUSIC[p.m];
+  $('markBtn').classList.toggle('act', marks.includes(p.id)); $('markBtn').querySelector('b').textContent = marks.includes(p.id)?'♥':'♡';
+  go('reader');
+  const lns=[...document.querySelectorAll('.ln')];
+  lns.forEach((el,k)=>setTimeout(()=>el.classList.add('show'), 250+k*260));
+  setTimeout(()=>$('end').classList.add('show'), 400+lns.length*260);
+}
+
+/* ── 음악 + 낭송 ── */
+const aud=$('aud');
+function fade(to,ms=900){ const from=aud.volume, t0=performance.now(); (function step(t){ const k=Math.min(1,(t-t0)/ms); aud.volume=from+(to-from)*k; if(k<1) requestAnimationFrame(step); })(t0); }
+function koVoice(){ const v=speechSynthesis.getVoices(); return v.find(x=>/ko/i.test(x.lang)&&/female|여|Yuna|Sun/i.test(x.name)) || v.find(x=>/ko/i.test(x.lang)); }
+function speakFrom(k){
+  const lns=[...document.querySelectorAll('.ln')];
+  if(!playing) return;
+  if(k>=lns.length){ setTimeout(()=>{ fade(.0,2500); setTimeout(stopAll,2600); },1200); return; }
+  lns.forEach(e=>e.classList.remove('now')); lns[k].classList.add('now'); lns[k].scrollIntoView({block:'center',behavior:'smooth'});
+  if(!('speechSynthesis' in window)){ speakTimer=setTimeout(()=>speakFrom(k+1),2400); return; }
+  const u=new SpeechSynthesisUtterance(lns[k].textContent); u.lang='ko-KR'; u.rate=.92; u.pitch=1; const v=koVoice(); if(v) u.voice=v;
+  const gapAfter = lns[k].parentElement.nextElementSibling && lns[k].parentElement.nextElementSibling.classList.contains('gap') ? 1300 : 550;
+  u.onend=()=>{ speakTimer=setTimeout(()=>speakFrom(k+1),gapAfter); };
+  u.onerror=()=>{ speakTimer=setTimeout(()=>speakFrom(k+1),1500); };
+  speechSynthesis.speak(u);
+}
+function startPlay(withVoice){
+  stopAll(); playing=true; musicOnly=!withVoice;
+  aud.currentTime=0; aud.volume=0; aud.play().catch(()=>{}); fade(withVoice?.28:.8,1500);
+  $('playBtn').classList.toggle('on', withVoice); $('musicBtn').classList.toggle('act', !withVoice);
+  if(withVoice){ $('playIco').textContent='■'; $('playTxt').textContent='멈추기'; setTimeout(()=>speakFrom(0),2200); }
+}
+function stopAll(){
+  playing=false; clearTimeout(speakTimer); try{ speechSynthesis.cancel(); }catch(e){}
+  aud.pause(); document.querySelectorAll('.ln.now').forEach(e=>e.classList.remove('now'));
+  $('playBtn').classList.remove('on'); $('musicBtn').classList.remove('act'); $('playIco').textContent='▶'; $('playTxt').textContent='음악과 함께 낭송 듣기';
+}
+$('playBtn').onclick=()=> ($('playBtn').classList.contains('on') ? stopAll() : startPlay(true));
+$('musicBtn').onclick=()=> ($('musicBtn').classList.contains('act') ? stopAll() : startPlay(false));
+$('nextBtn').onclick=()=> openPoem((cur+1)%POEMS.length);
+$('markBtn').onclick=()=>{ const id=POEMS[cur].id, i=marks.indexOf(id); if(i<0){marks.push(id);toast('책갈피에 꽂았어요 ♥');} else {marks.splice(i,1);toast('책갈피를 뺐어요');} saveMarks(); $('markBtn').classList.toggle('act',i<0); $('markBtn').querySelector('b').textContent=i<0?'♥':'♡'; };
+$('shareBtn').onclick=async()=>{ const p=POEMS[cur]; const text=`「${p.title}」 황건진\n\n${getLines(p.id).filter(Boolean).slice(0,3).join('\n')}…\n\n시인의 서랍에서 음악과 함께 들어 보세요 🎵`;
+  try{ if(navigator.share){ await navigator.share({title:'시인의 서랍 · '+p.title,text,url:location.href}); return; } }catch(e){ return; }
+  try{ await navigator.clipboard.writeText(text+'\n'+location.href); toast('복사했어요. 카톡에 붙여 넣어 보내세요'); }catch(e){ toast('공유가 안 되는 화면이에요'); } };
+if('speechSynthesis' in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>{}; }
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) stopAll(); });
+</script>
+</body>
+</html>
