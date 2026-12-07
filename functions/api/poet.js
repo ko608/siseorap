@@ -4,7 +4,9 @@ import { J, sha, isAdmin, rid, s } from '../_lib/util.js';
 import { SAMPLES } from '../_lib/samples.js';
 
 const MOODS = ['spring', 'longing', 'river', 'night', 'prayer', 'autumn', 'winter', 'home'];
-const pubPoet = p => ({ slug: p.slug, name: p.name, kind: p.kind || '', bio: p.bio, book: p.book, link: p.link, photo: p.photo || '', count: p.count || 0 });
+const pubPoet = p => ({ slug: p.slug, name: p.name, kind: p.kind || '', bio: p.bio, book: p.book, link: p.link, photo: p.photo || '', count: p.count || 0, stage: p.stage || '' });
+// 공감(하트) 수: likes:<slug>:<id> = 숫자
+async function likes(env, slug) { const l = await env.SUB.list({ prefix: `likes:${slug}:` }); const o = {}; await Promise.all(l.keys.map(async k => { o[k.name.split(':')[2]] = +(await env.SUB.get(k.name)) || 0; })); return o; }
 
 async function index(env) { return (await env.SUB.get('poets', 'json')) || []; }
 async function saveIndex(env, list) { await env.SUB.put('poets', JSON.stringify(list)); }
@@ -22,6 +24,7 @@ async function refreshCount(env, slug) {
   const list = await index(env); const i = list.findIndex(x => x.slug === slug); if (i >= 0) { list[i].count = n; await saveIndex(env, list); }
 }
 
+export { getPoet, poems, index, pubPoet };
 export async function onRequestGet({ request, env }) {
   if (!env.SUB) return J({ ok: false, error: '저장소 연결 전' }, 500);
   const u = new URL(request.url), q = k => u.searchParams.get(k);
@@ -31,13 +34,14 @@ export async function onRequestGet({ request, env }) {
     return J({ ok: true, poets: (await index(env)).sort((a, b) => (a.at < b.at ? 1 : -1)) });
   }
   const slug = s(q('s'), 40);
-  if (SAMPLES[slug]) return J({ ok: true, poet: pubPoet(SAMPLES[slug].poet), poems: SAMPLES[slug].poems, me: false, sample: true });
+  if (SAMPLES[slug]) { const lk = await likes(env, slug); return J({ ok: true, poet: pubPoet(SAMPLES[slug].poet), poems: SAMPLES[slug].poems.map(x => ({ ...x, likes: lk[x.id] || 0 })), me: false, sample: true }); }
   const p = await getPoet(env, slug);
   if (!p) return J({ ok: false, error: '없는 서랍이에요' }, 404);
   if (q('rec')) { const r = await env.SUB.get(`rec:${slug}:${s(q('rec'), 20)}`); return J({ ok: !!r, rec: r }); }
   const me = await authed(env, request.headers.get('x-token'), slug);
   if (p.hidden && !me) return J({ ok: false, error: '지금은 닫혀 있는 서랍이에요' }, 404);
-  return J({ ok: true, poet: pubPoet(p), poems: await poems(env, slug), me });
+  const lk = await likes(env, slug);
+  return J({ ok: true, poet: pubPoet(p), poems: (await poems(env, slug)).map(x => ({ ...x, likes: lk[x.id] || 0 })), me });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -55,9 +59,10 @@ export async function onRequestPost({ request, env }) {
     if (!slug) { do { slug = rid(5); } while (await getPoet(env, slug)); }
     const p = { slug, name, phone, bio: s(d.bio, 300), book: s(d.book, 60), link: /^https?:\/\//.test(d.link || '') ? s(d.link, 300) : '',
       photo: typeof d.photo === 'string' && d.photo.startsWith('data:image/') && d.photo.length < 400000 ? d.photo : '',
-      pin: await sha(slug + ':' + pin), at: new Date().toISOString(), count: 0, hidden: false };
+      pin: await sha(slug + ':' + pin), at: new Date().toISOString(), count: 0, hidden: false, stage: ['pre', 'pub'].includes(d.stage) ? d.stage : '', agreedAt: d.agree ? new Date().toISOString() : '' };
+    if (!d.agree) return J({ ok: false, error: '개인정보 수집·이용과 약관에 동의해 주세요' }, 400);
     await env.SUB.put('poet:' + slug, JSON.stringify(p));
-    const list = await index(env); list.push({ slug, name, phone, at: p.at, count: 0, hidden: false, book: p.book }); await saveIndex(env, list);
+    const list = await index(env); list.push({ slug, name, phone, at: p.at, count: 0, hidden: false, book: p.book, stage: p.stage }); await saveIndex(env, list);
     const t = rid(24); await env.SUB.put('sess:' + t, slug, { expirationTtl: 86400 * 30 });
     return J({ ok: true, slug, token: t });
   }
@@ -72,6 +77,14 @@ export async function onRequestPost({ request, env }) {
     return J({ ok: false, error: '연락처나 비밀번호가 맞지 않아요' }, 403);
   }
 
+  if (d.act === 'like') {   // 독자 공감 ♥ (같은 사람은 시 한 편에 하루 한 번)
+    const ls = s(d.s, 40), id = s(d.id, 12);
+    if (!SAMPLES[ls] && !(await getPoet(env, ls))) return J({ ok: false }, 404);
+    const k = `lkip:${ip}:${ls}:${id}`; if (await env.SUB.get(k)) return J({ ok: true, dup: true });
+    await env.SUB.put(k, '1', { expirationTtl: 86400 });
+    const n = (+(await env.SUB.get(`likes:${ls}:${id}`)) || 0) + 1; await env.SUB.put(`likes:${ls}:${id}`, String(n));
+    return J({ ok: true, likes: n });
+  }
   const slug = s(d.s, 40); const p = await getPoet(env, slug);
   if (!p) return J({ ok: false, error: '없는 서랍이에요' }, 404);
 
@@ -85,9 +98,10 @@ export async function onRequestPost({ request, env }) {
 
   if (d.act === 'profile') {
     p.name = s(d.name, 30).trim() || p.name; p.bio = s(d.bio, 300); p.book = s(d.book, 60); p.link = /^https?:\/\//.test(d.link || '') ? s(d.link, 300) : '';
+    p.stage = ['pre', 'pub'].includes(d.stage) ? d.stage : (p.stage || '');
     if (typeof d.photo === 'string' && d.photo.startsWith('data:image/') && d.photo.length < 400000) p.photo = d.photo;
     await env.SUB.put('poet:' + slug, JSON.stringify(p));
-    const list = await index(env); const i = list.findIndex(x => x.slug === slug); if (i >= 0) { list[i].name = p.name; list[i].book = p.book; await saveIndex(env, list); }
+    const list = await index(env); const i = list.findIndex(x => x.slug === slug); if (i >= 0) { list[i].name = p.name; list[i].book = p.book; list[i].stage = p.stage; await saveIndex(env, list); }
     return J({ ok: true });
   }
   if (d.act === 'save') {

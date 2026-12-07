@@ -44,12 +44,16 @@ button{font-family:inherit;cursor:pointer}
 .back{border:0;background:#fff;border-radius:50%;width:38px;height:38px;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .poet{margin:12px 18px 6px;display:flex;gap:14px;align-items:center;background:#fff;border-radius:18px;padding:14px;box-shadow:0 6px 16px rgba(120,70,40,.08)}
 .poet .ph{width:62px;height:62px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#fff,#F7C9C9 60%,#E8A3AE);display:flex;align-items:center;justify-content:center;font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:22px;color:#7A2E3B}
-.poet h3{margin:0 0 4px;font-size:19px}.poet p{margin:0;color:var(--soft);font-size:14px;line-height:1.5}
+.poet h3{margin:0 0 4px;font-size:19px}.poet p{margin:0;color:var(--soft);font-size:14px;line-height:1.5;word-break:keep-all}
 .list{padding:8px 18px 30px}
 .card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;background:#fff;border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 4px 12px rgba(120,70,40,.07)}
 .card svg{width:64px;height:84px;border-radius:10px;flex:none}
 .card h4{margin:0 0 4px;font-family:'Nanum Myeongjo',serif;font-size:19px;color:var(--ink)}
-.card span{font-size:13px;color:var(--soft)}
+.card span{font-size:13px;color:var(--soft);word-break:keep-all;line-height:1.5}
+.card .vc{display:inline-block;margin-left:4px;background:#FFF1F4;color:#B0294F;border-radius:10px;padding:1px 7px;font-size:12px}
+.stage{display:inline-block;margin-top:6px;border-radius:12px;padding:3px 10px;font-size:13px;font-weight:700}
+.stage.pre{background:#FFF3D6;color:#9A6A00}.stage.pub{background:#EDE4FF;color:#5A3A9A}
+.foot{text-align:center;font-size:12px;color:#a08a83;padding:4px 18px 26px;line-height:1.8}.foot a{color:#a08a83}
 .card em{margin-left:auto;font-style:normal;color:var(--rose);font-size:22px}
 .cta{margin:8px 18px 28px;padding:18px;border-radius:18px;background:#FFEFF2;border:1.5px dashed #F0A9BA;text-align:center;line-height:1.6}
 .cta b{display:block;font-size:18px;margin-bottom:4px;color:#7A2E3B}
@@ -61,7 +65,7 @@ button{font-family:inherit;cursor:pointer}
 .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,250,244,.15),rgba(255,250,244,.55) 35%,rgba(255,250,244,.72) 70%,rgba(255,250,244,.85))}
 .rtop{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:16px 16px 0}
 .pill{border:0;background:rgba(255,255,255,.85);border-radius:20px;padding:8px 14px;font-size:14px;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.poem{position:relative;z-index:2;flex:1;overflow-y:auto;padding:22px 30px 150px;text-align:center}
+.poem{position:relative;z-index:2;flex:1;overflow-y:auto;padding:22px 26px calc(240px + env(safe-area-inset-bottom));text-align:center;word-break:keep-all;overflow-wrap:break-word}
 .poem h1{font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:30px;margin:18px 0 6px;color:#4B2523}
 .poem .who{font-size:15px;color:#7d5c55;margin-bottom:26px}
 .poem .ln{font-family:'Nanum Myeongjo',serif;font-size:21px;line-height:1.95;color:#3E2522;opacity:0;transform:translateY(8px);transition:opacity 1s,transform 1s,color .6s,background .6s;border-radius:6px;padding:0 4px;display:inline-block}
@@ -128,7 +132,8 @@ button{font-family:inherit;cursor:pointer}
     <div class="mgr" id="mgr" style="display:none"><button class="main" id="addBtn">＋ 시 넣기</button><button id="profBtn">내 소개 고치기</button><button id="outBtn">나가기</button></div>
     <div class="list" id="list"></div>
     <div class="cta"><b>내 시도 서랍에 넣어 볼까요?</b>시 한 편이면 그림·음악·낭송을 입혀<br>나만의 시 페이지를 만들어 드려요.<br><button onclick="location.href='/apply/'">시인 등록하기</button></div>
-    <div class="login" id="loginBox"><button id="loginBtn">✏️ 시인 로그인</button></div>
+    <div class="login" id="loginBox"><button id="loginBtn">✏️ 이 서랍의 시인이세요? 로그인해서 시 올리기</button></div>
+    <div class="foot">시의 저작권은 각 시인에게 있어요. 무단 복제·배포를 금합니다.<br>권리 침해 신고·게시 중단 요청: <a href="mailto:ko608@naver.com">ko608@naver.com</a><br><a href="/terms/">이용약관</a> · <a href="/privacy/">개인정보처리방침</a></div>
   </section>
 
   <section id="reader" class="screen">
@@ -138,7 +143,7 @@ button{font-family:inherit;cursor:pointer}
     <div class="bar">
       <button class="play" id="playBtn"><span id="playIco">▶</span><span id="playTxt">음악과 함께 낭송 듣기</span></button>
       <button id="musicBtn"><b>🎵</b>음악만</button>
-      <button id="markBtn"><b>♡</b>책갈피</button>
+      <button id="markBtn"><b>♡</b><span id="likeTxt">공감</span></button>
       <button id="shareBtn"><b>💌</b>보내기</button>
       <button id="nextBtn"><b>→</b>다음 시</button>
     </div>
@@ -164,6 +169,7 @@ button{font-family:inherit;cursor:pointer}
   <label>소개 <small>(두세 줄)</small></label><textarea id="pBio" style="height:100px;font-family:inherit"></textarea>
   <label>시집 이름</label><input type="text" id="pBook">
   <label>시집 구매 링크</label><input type="url" id="pLink" placeholder="https://">
+  <label>지금 상태</label><select id="pStage" style="width:100%;border:1.5px solid #F0D5CB;border-radius:12px;padding:12px;font-size:16px;font-family:inherit;background:#fff"><option value="">표시 안 함</option><option value="pre">📝 출간 준비 중 (원고 미리 공개)</option><option value="pub">📖 출간 완료</option></select>
   <div class="row2"><button class="no" onclick="closeMd()">닫기</button><button class="ok" id="pSave">저장</button></div>
 </div></div>
 
@@ -180,12 +186,14 @@ const $=id=>document.getElementById(id);
 const MOOD={spring:['봄·꽃','azalea',2],longing:['그리움','mountain',1],river:['강·물가','river',3],night:['밤·별·사랑','stars',1],prayer:['기도·위로','candle',3],autumn:['가을·이별','leaves',1],winter:['겨울·기다림','snow',2],home:['고향·들녘','field',3]};
 const VOICE={'ai-f':'AI 여자 목소리','ai-m':'AI 남자 목소리',mine:'🎤 내 목소리',none:'낭송 없이'};
 const SLUG=(location.pathname.split('/p/')[1]||'').split('/')[0] || new URLSearchParams(location.search).get('s') || '';
+const PID=decodeURIComponent((location.pathname.split('/p/')[1]||'').split('/')[1]||'');
+const STG={pre:'<span class="stage pre">📝 출간 준비 중 · 원고 미리 공개</span>',pub:'<span class="stage pub">📖 출간 완료</span>'};
 let POET=null, POEMS=[], ME=false, TOKEN=localStorage.getItem('tk_'+SLUG)||'';
 let cur=0, playing=false, speakTimer=null, recAudio=null;
 const esc=x=>String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const marks=(()=>{try{return JSON.parse(localStorage.getItem('poet_marks')||'[]')}catch(e){return[]}})();
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2000);}
-function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id)); if(id!=='reader') stopAll();}
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id)); if(id!=='reader'){ stopAll(); if(SLUG && location.pathname!=='/p/'+SLUG) history.replaceState(null,'','/p/'+SLUG); }}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 const api=(body)=>fetch('/api/poet',{method:'POST',headers:{'content-type':'application/json','x-token':TOKEN},body:JSON.stringify(Object.assign({s:SLUG},body))}).then(r=>r.json());
 
@@ -278,9 +286,10 @@ async function load(){
   document.title=TT+' · 시서랍';
   $('cvName').textContent=TT;
   $('cvSub').innerHTML=COL?'교과서에서 외우던 그 시,<br>음악과 함께 다시 들어 보세요':POET.book?`시집 『${esc(POET.book)}』 속 시를<br>그림과 음악, 목소리로 꺼내 드려요`:'서랍 속에 넣어 두었던 시를<br>그림과 음악, 목소리로 꺼내 드려요';
+  if(STG[POET.stage]) $('cvSub').insertAdjacentHTML('beforeend','<br>'+STG[POET.stage]);
   const pp=$('drawer').querySelectorAll('.papers b'); POEMS.slice(0,3).forEach((p,i)=>pp[i].textContent=p.title);
   $('shTitle').textContent=TT;
-  $('poetBox').innerHTML=(POET.photo?`<img class="ph" src="${POET.photo}" alt="">`:`<div class="ph">${esc(POET.name.slice(0,1))}</div>`)+`<div><h3>${esc(POET.name)}</h3><p>${esc(POET.bio).replace(/\n/g,'<br>')}</p></div>`;
+  $('poetBox').innerHTML=(POET.photo?`<img class="ph" src="${POET.photo}" alt="">`:`<div class="ph">${esc(POET.name.slice(0,1))}</div>`)+`<div><h3>${esc(POET.name)}</h3><p>${esc(POET.bio).replace(/\n/g,'<br>')}</p>${STG[POET.stage]||''}</div>`;
   $('bookBox').innerHTML=POET.book?`<div class="book"><div style="font-size:42px">📖</div><div><b>『${esc(POET.book)}』</b>${POET.link?`<a href="${esc(POET.link)}" target="_blank" rel="noopener">시집 사러 가기</a>`:''}</div></div>`:'';
   $('mgr').style.display=ME?'flex':'none'; $('loginBox').style.display=(ME||r.sample)?'none':'block';
   renderList();
@@ -289,7 +298,7 @@ async function load(){
   if(ME && location.hash==='#new'){ history.replaceState(null,'',location.pathname); go('shelf'); }
 }
 function renderList(){
-  $('list').innerHTML=POEMS.map((p,i)=>`<div class="card" data-i="${i}"><img class="th" src="/img/bg/${p.mood}_s.jpg" alt=""><div><h4>${esc(p.title)}</h4><span>${p.author?esc(p.author)+' · ':''}${MOOD[p.mood][0]}${p.voice!=='none'?' · 🎙':''}</span></div>${ME?`<button class="ed" data-e="${i}">고치기</button>`:''}<em>›</em></div>`).join('') || `<div class="card" style="justify-content:center;color:#8A6B62">${ME?'＋ 시 넣기를 눌러 첫 시를 넣어 주세요':'아직 시가 없어요'}</div>`;
+  $('list').innerHTML=POEMS.map((p,i)=>`<div class="card" data-i="${i}"><img class="th" src="/img/bg/${p.mood}_s.jpg" alt=""><div><h4>${esc(p.title)}</h4><span>${p.author?esc(p.author)+' · ':''}${MOOD[p.mood][0]}${p.voice==='none'?'':(p.voice==='mine'&&p.hasRec?'<b class="vc">🎙 시인 낭독</b>':'<b class="vc">🔊 AI 낭독</b>')}${p.likes?` · ♥ ${p.likes}`:''}</span></div>${ME?`<button class="ed" data-e="${i}">고치기</button>`:''}<em>›</em></div>`).join('') || `<div class="card" style="justify-content:center;color:#8A6B62">${ME?'＋ 시 넣기를 눌러 첫 시를 넣어 주세요':'아직 시가 없어요'}</div>`;
   $('list').querySelectorAll('.card[data-i]').forEach(c=>c.onclick=e=>{ if(e.target.dataset.e!==undefined){ e.stopPropagation(); openEditor(POEMS[+e.target.dataset.e]); } else openPoem(+c.dataset.i); });
 }
 $('openBtn').onclick=()=>{ $('drawer').classList.add('open'); setTimeout(()=>go('shelf'),1400); };
@@ -302,12 +311,11 @@ function openPoem(i){
   h+=`<div class="end" id="end">${p.note?`<p style="color:#7d5c55;font-size:15px">— ${esc(p.note)} —</p>`:''}${POET.book?`<p style="color:#7d5c55;font-size:15px">— 시집 『${esc(POET.book)}』 —</p>`:''}${POET.link?`<a class="buy" href="${esc(POET.link)}" target="_blank" rel="noopener">📖 시집 사러 가기</a>`:''}<a class="buy" href="#" onclick="$('nextBtn').click();return false">다음 시 →</a></div>`;
   $('poem').innerHTML=h; $('poem').scrollTop=0; $('aud').src='/music/'+p.mood+'.mp3';
   $('playBtn').style.display=p.voice==='none'?'none':'flex';
-  const on=marks.includes(SLUG+':'+p.id); $('markBtn').classList.toggle('act',on); $('markBtn').querySelector('b').textContent=on?'♥':'♡';
-  go('reader');
+  go('reader'); history.replaceState(null,'','/p/'+SLUG+'/'+p.id); setLike();
   const lns=[...document.querySelectorAll('.ln')]; lns.forEach((el,k)=>setTimeout(()=>el.classList.add('show'),250+k*220)); setTimeout(()=>$('end').classList.add('show'),400+lns.length*220);
 }
 const aud=$('aud');
-function fade(to,ms=900){const from=aud.volume,t0=performance.now();(function st(t){const k=Math.min(1,(t-t0)/ms);aud.volume=from+(to-from)*k;if(k<1)requestAnimationFrame(st);})(t0);}
+function fade(to,ms=900){const from=aud.volume,t0=performance.now();(function st(t){const k=Math.min(1,(t-t0)/ms);aud.volume=Math.min(1,Math.max(0,from+(to-from)*k));if(k<1)requestAnimationFrame(st);})(t0);}
 function koVoice(male){const v=speechSynthesis.getVoices().filter(x=>/ko/i.test(x.lang)); return (male?v.find(x=>/male|남|InJoon|Hyunsu/i.test(x.name)&&!/female/i.test(x.name)):v.find(x=>/female|여|Yuna|Sun|Heami/i.test(x.name)))||v[0];}
 function hl(k){const lns=[...document.querySelectorAll('.ln')]; lns.forEach(e=>e.classList.remove('now')); if(lns[k]){lns[k].classList.add('now'); lns[k].scrollIntoView({block:'center',behavior:'smooth'});}}
 function speakFrom(k){
@@ -336,10 +344,13 @@ function stopAll(){ playing=false; clearTimeout(speakTimer); try{speechSynthesis
 $('playBtn').onclick=()=>($('playBtn').classList.contains('on')?stopAll():startPlay(true));
 $('musicBtn').onclick=()=>($('musicBtn').classList.contains('act')?stopAll():startPlay(false));
 $('nextBtn').onclick=()=>openPoem((cur+1)%POEMS.length);
-$('markBtn').onclick=()=>{const id=SLUG+':'+POEMS[cur].id,i=marks.indexOf(id); if(i<0){marks.push(id);toast('책갈피에 꽂았어요 ♥');}else{marks.splice(i,1);toast('책갈피를 뺐어요');} try{localStorage.setItem('poet_marks',JSON.stringify(marks))}catch(e){} $('markBtn').classList.toggle('act',i<0); $('markBtn').querySelector('b').textContent=i<0?'♥':'♡';};
+function setLike(){ const p=POEMS[cur], on=marks.includes(SLUG+':'+p.id); $('markBtn').classList.toggle('act',on); $('markBtn').querySelector('b').textContent=on?'♥':'♡'; $('likeTxt').textContent=p.likes?'공감 '+p.likes:'공감'; }
+$('markBtn').onclick=async()=>{ const p=POEMS[cur], id=SLUG+':'+p.id; if(marks.includes(id)) return toast('이미 공감하셨어요 ♥');
+  marks.push(id); try{localStorage.setItem('poet_marks',JSON.stringify(marks))}catch(e){} p.likes=(p.likes||0)+1; setLike(); toast('시인에게 공감을 보냈어요 ♥');
+  const r=await api({act:'like',id:p.id}).catch(()=>null); if(r&&r.likes){ p.likes=r.likes; setLike(); } };
 $('shareBtn').onclick=async()=>{const p=POEMS[cur]; const text=`「${p.title}」 ${p.author||POET.name}\n\n${p.lines.filter(Boolean).slice(0,3).join('\n')}…\n\n시서랍에서 음악과 함께 들어 보세요 🎵`;
-  try{ if(navigator.share){ await navigator.share({title:p.title+' · '+POET.name,text,url:location.origin+location.pathname}); return; } }catch(e){return;}
-  try{ await navigator.clipboard.writeText(text+'\n'+location.origin+location.pathname); toast('복사했어요. 카톡에 붙여 넣어 보내세요'); }catch(e){ toast('공유가 안 되는 화면이에요'); } };
+  try{ if(navigator.share){ await navigator.share({title:p.title+' · '+POET.name,text,url:location.origin+'/p/'+SLUG+'/'+p.id}); return; } }catch(e){return;}
+  try{ await navigator.clipboard.writeText(text+'\n'+location.origin+'/p/'+SLUG+'/'+p.id); toast('복사했어요. 카톡에 붙여 넣어 보내세요'); }catch(e){ toast('공유가 안 되는 화면이에요'); } };
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) stopAll(); });
 if('speechSynthesis' in window) speechSynthesis.getVoices();
 
@@ -377,11 +388,11 @@ $('fSave').onclick=async()=>{
   if(!r.ok) return toast(r.error); closeMd(); toast('서랍에 넣었어요 ✨'); await load(); go('shelf');
 };
 $('fDel').onclick=async()=>{ if(!confirm('이 시를 지울까요? 지우면 되돌릴 수 없어요.')) return; const r=await api({act:'delete',id:edId}); if(!r.ok) return toast(r.error); closeMd(); await load(); go('shelf'); toast('지웠어요'); };
-$('profBtn').onclick=()=>{ $('pName').value=POET.name; $('pBio').value=POET.bio||''; $('pBook').value=POET.book||''; $('pLink').value=POET.link||''; $('pPhoto').value=''; $('mdProf').classList.add('on'); };
+$('profBtn').onclick=()=>{ $('pName').value=POET.name; $('pBio').value=POET.bio||''; $('pBook').value=POET.book||''; $('pLink').value=POET.link||''; $('pStage').value=POET.stage||''; $('pPhoto').value=''; $('mdProf').classList.add('on'); };
 function shrink(file){ return new Promise(res=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'),z=Math.min(1,320/Math.max(im.width,im.height)); c.width=im.width*z; c.height=im.height*z; c.getContext('2d').drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',.82)); }; im.src=URL.createObjectURL(file); }); }
-$('pSave').onclick=async()=>{ const b={act:'profile',name:$('pName').value,bio:$('pBio').value,book:$('pBook').value,link:$('pLink').value}; const f=$('pPhoto').files[0]; if(f) b.photo=await shrink(f);
+$('pSave').onclick=async()=>{ const b={act:'profile',name:$('pName').value,bio:$('pBio').value,book:$('pBook').value,link:$('pLink').value,stage:$('pStage').value}; const f=$('pPhoto').files[0]; if(f) b.photo=await shrink(f);
   const r=await api(b); if(!r.ok) return toast(r.error); closeMd(); await load(); go('shelf'); toast('고쳤어요'); };
-load().then(()=>{ if(ME || location.hash==='#shelf') go('shelf'); else if(POET) go('cover'); });
+load().then(()=>{ const pi=PID?POEMS.findIndex(x=>x.id===PID):-1; if(pi>=0) openPoem(pi); else if(ME || location.hash==='#shelf') go('shelf'); else if(POET) go('cover'); });
 </script>
 </body>
 </html>

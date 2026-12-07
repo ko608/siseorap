@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>시서랍 · 시인의 서랍</title>
-<meta name="description" content="내 시에 그림과 음악, 목소리를 입혀 드려요. 추억의 시도 음악과 함께 다시 들어 보세요.">
+<meta name="description" content="시인이 출간 전에 먼저 여는 시의 서랍. 아직 책이 되기 전의 시를 그림과 음악, 목소리로 먼저 만나 보세요.">
+<link rel="canonical" href="https://siseorap.com/">
 <meta property="og:title" content="시서랍 · 시인의 서랍">
 <meta property="og:description" content="내 시에 그림과 음악, 목소리를 입혀 드려요">
 <meta property="og:image" content="https://siseorap.com/img/og_home.jpg">
@@ -49,23 +50,23 @@ body{margin:0;background:#F6E9DA;color:#4A2E2A;font-family:'Gowun Dodum','Apple 
 </head>
 <body>
 <div class="wrap">
-  <div class="topnav"><a href="/apply/">✍️ 시인 가입</a><a href="/login/" class="pri">📝 시 등록하기</a></div>
+  <div class="topnav"><a href="/apply/">✍️ 시인 가입</a><a href="/login/" class="pri">📝 내 서랍 로그인</a></div>
   <div class="hero">
     <h1>시서랍</h1>
     <p class="s1">시인의 서랍</p>
-    <p>시인을 찾아 서랍을 열어 보세요<br>그림과 음악, 목소리로 시를 들려 드려요</p>
+    <p>시집이 나오기 전, 시인이 먼저 여는 서랍<br>아직 책이 되기 전의 시를 그림과 음악, 목소리로 만나 보세요</p>
   </div>
   <div class="search"><input type="search" id="q" placeholder="🔍 시인 이름이나 시집 이름"></div>
 
   <div class="h2">서랍 목록 <small id="cnt"></small></div>
   <div id="poets"><div class="card" style="justify-content:center;color:#8A6B62">서랍을 불러오는 중…</div></div>
 
-  <div class="foot">시서랍 · siseorap.com<br>한아름 · 문의 ko608@naver.com</div>
+  <div class="foot">시서랍 · siseorap.com<br>한아름 · 문의 ko608@naver.com<br>시의 저작권은 각 시인에게 있어요 · 권리 침해 신고는 위 메일로<br><a href="/terms/" style="color:inherit">이용약관</a> · <a href="/privacy/" style="color:inherit">개인정보처리방침</a></div>
 </div>
 <script>
 const e=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let ALL=[], SAMP=[];
-function card(p){ const col=p.kind==='collection'; return `<a class="card" href="/p/${p.slug}">${p.photo?`<img src="${p.photo}" alt="">`:`<div class="ic">✒️</div>`}<div><b>${e(p.name)}${col?'':' 시인'}</b><span>${col?'견본 서랍 · ':''}${p.book?'시집 『'+e(p.book)+'』 · ':''}시 ${p.count}편</span></div><em>›</em></a>`; }
+function card(p){ const col=p.kind==='collection'; return `<a class="card" href="/p/${p.slug}">${p.photo?`<img src="${p.photo}" alt="">`:`<div class="ic">✒️</div>`}<div><b>${e(p.name)}${col?'':' 시인'}</b><span>${col?'견본 서랍 · ':''}${p.book?'시집 『'+e(p.book)+'』 · ':''}시 ${p.count}편${p.stage==='pre'?' · <b style="color:#9A6A00">📝 출간 준비 중</b>':p.stage==='pub'?' · <b style="color:#5A3A9A">📖 출간</b>':''}</span></div><em>›</em></a>`; }
 function show(){ const q=document.getElementById('q').value.trim(); const L=[...SAMP,...ALL].filter(p=>!q||(p.name+' '+(p.book||'')).includes(q));
   document.getElementById('cnt').textContent=(ALL.length+SAMP.length)?(ALL.length+SAMP.length)+'개':'';
   document.getElementById('poets').innerHTML=L.map(card).join('') || `<div class="card" style="justify-content:center;color:#8A6B62">찾는 서랍이 없어요</div>`; }
