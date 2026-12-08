@@ -14,6 +14,7 @@ pre{white-space:pre-wrap;font-family:serif;font-size:15px;line-height:1.7;backgr
 </style></head><body><div class="w">
 <h1>📮 시서랍 시인 목록</h1>
 <div id="login" class="box"></div>
+<div id="stats" class="box"></div>
 <div id="list"></div>
 </div>
 <script>
@@ -32,10 +33,21 @@ async function load(){
   if(!r.ok){ sessionStorage.removeItem('sk'); KEY=''; alert(r.error||'비밀번호가 맞지 않아요'); return start(); }
   const total=r.poets.reduce((a,x)=>a+(x.count||0),0);
   $('login').innerHTML=`시인 <b>${r.poets.length}</b>명 · 시 <b>${total}</b>편`;
+  loadStats(r.poets);
   $('list').innerHTML=r.poets.map(x=>`<div class="box row"><h3>${esc(x.name)} ${x.hidden?'<span class="tag">숨김</span>':''}</h3>
    <div class="meta">시 <b>${x.count||0}</b>편${x.book?' · 『'+esc(x.book)+'』':''} · 등록 ${new Date(x.at).toLocaleDateString('ko-KR')}<br>
-   <a href="tel:${x.phone}">${x.phone}</a> · <a href="/p/${x.slug}" target="_blank">siseorap.com/p/${x.slug}</a></div>
+   서랍 방문 30일 <b id="v_${x.slug}">-</b>회 · <a href="tel:${x.phone}">${x.phone}</a> · <a href="/p/${x.slug}" target="_blank">siseorap.com/p/${x.slug}</a></div>
    <div class="st"><button onclick="act('${x.slug}','${x.hidden?'show':'hide'}')">${x.hidden?'다시 보이기':'숨기기'}</button><button onclick="pin('${x.slug}','${esc(x.name)}')">임시 비밀번호 만들기</button></div></div>`).join('')||'<div class="box">아직 등록한 시인이 없어요</div>';
+}
+async function loadStats(poets){
+  const r=await (await fetch('/api/hit?days=30',{headers:{'x-admin-key':KEY}})).json(); if(!r.ok) return;
+  const sum=(n,f)=>r.days.slice(0,n).reduce((a,d)=>a+f(d),0), dsum=(slug,n)=>sum(n,d=>d.d[slug]||0);
+  const pv={}; r.days.forEach(d=>Object.entries(d.p||{}).forEach(([k,v])=>pv[k]=(pv[k]||0)+v));
+  const top=Object.entries(pv).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  $('stats').innerHTML=`<b>📊 방문자</b> (사이트를 연 횟수, 같은 탭은 한 번)<br>오늘 <b>${r.days[0].v}</b> · 어제 <b>${r.days[1].v}</b> · 7일 <b>${sum(7,d=>d.v)}</b> · 30일 <b>${sum(30,d=>d.v)}</b>
+   <div class="meta" style="margin-top:6px">홈 7일 ${dsum('home',7)} · 추억의 시집 7일 ${dsum('memory',7)}<br>${top.length?'많이 본 시 (30일): '+top.map(([k,v])=>`<a href="/p/${k}" target="_blank">${esc(k)}</a> ${v}회`).join(' · '):'아직 시를 연 기록이 없어요'}</div>
+   <div class="meta" style="margin-top:6px">${r.days.slice(0,7).map(d=>d.date.slice(5)+' '+d.v).join(' · ')}</div>`;
+  poets.forEach(x=>{ const el=document.getElementById('v_'+x.slug); if(el) el.textContent=dsum(x.slug,30); });
 }
 async function act(s,a){ await fetch('/api/poet',{method:'PUT',headers:{'content-type':'application/json','x-admin-key':KEY},body:JSON.stringify({act:a,s})}); load(); }
 async function pin(s,n){ if(!confirm(n+' 시인의 서랍 비밀번호를 새로 만들까요? (시인이 비밀번호를 잊었을 때)')) return; const r=await (await fetch('/api/poet',{method:'PUT',headers:{'content-type':'application/json','x-admin-key':KEY},body:JSON.stringify({act:'pin',s})})).json(); if(r.ok) alert('새 임시 비밀번호: '+r.pin+'\n시인께 알려 주세요.'); }

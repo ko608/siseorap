@@ -292,11 +292,12 @@ async function load(){
   $('poetBox').innerHTML=(POET.photo?`<img class="ph" src="${POET.photo}" alt="">`:`<div class="ph">${esc(POET.name.slice(0,1))}</div>`)+`<div><h3>${esc(POET.name)}</h3><p>${esc(POET.bio).replace(/\n/g,'<br>')}</p>${STG[POET.stage]||''}</div>`;
   $('bookBox').innerHTML=POET.book?`<div class="book"><div style="font-size:42px">📖</div><div><b>『${esc(POET.book)}』</b>${POET.link?`<a href="${esc(POET.link)}" target="_blank" rel="noopener">시집 사러 가기</a>`:''}</div></div>`:'';
   $('mgr').style.display=ME?'flex':'none'; $('loginBox').style.display=(ME||r.sample)?'none':'block';
-  renderList();
+  renderList(); hit();
   if(ME && !POEMS.length) openEditor();
   if(ME && location.hash==='#add'){ history.replaceState(null,'',location.pathname); go('shelf'); openEditor(); }
   if(ME && location.hash==='#new'){ history.replaceState(null,'',location.pathname); go('shelf'); }
 }
+function hit(p){ try{ const K='hit:'+SLUG+'/'+(p||''); if(sessionStorage.getItem(K)) return; sessionStorage.setItem(K,1); navigator.sendBeacon('/api/hit',new Blob([JSON.stringify({s:SLUG,p:p||''})],{type:'application/json'})); }catch(e){} }
 function renderList(){
   $('list').innerHTML=POEMS.map((p,i)=>`<div class="card" data-i="${i}"><img class="th" src="/img/bg/${p.mood}_s.jpg" alt=""><div><h4>${esc(p.title)}</h4><span>${p.author?esc(p.author)+' · ':''}${MOOD[p.mood][0]}${p.voice==='none'?'':(p.voice==='mine'&&p.hasRec?'<b class="vc">🎙 시인 낭독</b>':'<b class="vc">🔊 AI 낭독</b>')}${p.likes?` · ♥ ${p.likes}`:''}</span></div>${ME?`<button class="ed" data-e="${i}">고치기</button>`:''}<em>›</em></div>`).join('') || `<div class="card" style="justify-content:center;color:#8A6B62">${ME?'＋ 시 넣기를 눌러 첫 시를 넣어 주세요':'아직 시가 없어요'}</div>`;
   $('list').querySelectorAll('.card[data-i]').forEach(c=>c.onclick=e=>{ if(e.target.dataset.e!==undefined){ e.stopPropagation(); openEditor(POEMS[+e.target.dataset.e]); } else openPoem(+c.dataset.i); });
@@ -311,7 +312,7 @@ function openPoem(i){
   h+=`<div class="end" id="end">${p.note?`<p style="color:#7d5c55;font-size:15px">— ${esc(p.note)} —</p>`:''}${POET.book?`<p style="color:#7d5c55;font-size:15px">— 시집 『${esc(POET.book)}』 —</p>`:''}${POET.link?`<a class="buy" href="${esc(POET.link)}" target="_blank" rel="noopener">📖 시집 사러 가기</a>`:''}<a class="buy" href="#" onclick="$('nextBtn').click();return false">다음 시 →</a></div>`;
   $('poem').innerHTML=h; $('poem').scrollTop=0; $('aud').src='/music/'+p.mood+'.mp3';
   $('playBtn').style.display=p.voice==='none'?'none':'flex';
-  go('reader'); history.replaceState(null,'','/p/'+SLUG+'/'+p.id); setLike();
+  go('reader'); hit(p.id); history.replaceState(null,'','/p/'+SLUG+'/'+p.id); setLike();
   const lns=[...document.querySelectorAll('.ln')]; lns.forEach((el,k)=>setTimeout(()=>el.classList.add('show'),250+k*220)); setTimeout(()=>$('end').classList.add('show'),400+lns.length*220);
 }
 const aud=$('aud');

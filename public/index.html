@@ -73,5 +73,6 @@ function show(){ const q=document.getElementById('q').value.trim(); const L=[...
 document.getElementById('q').addEventListener('input',show);
 fetch('/api/poet?list=1').then(r=>r.json()).then(r=>{ if(r.ok){ ALL=r.poets; SAMP=r.samples||[]; } show(); }).catch(show);
 </script>
+<script>try{const K='hit:'+location.pathname;if(!sessionStorage.getItem(K)){sessionStorage.setItem(K,1);navigator.sendBeacon('/api/hit',new Blob([JSON.stringify({s:'home'})],{type:'application/json'}));}}catch(e){}</script>
 </body>
 </html>
