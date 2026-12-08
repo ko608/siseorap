@@ -41,7 +41,15 @@ export async function onRequestGet({ request, env }) {
   const me = await authed(env, request.headers.get('x-token'), slug);
   if (p.hidden && !me) return J({ ok: false, error: '지금은 닫혀 있는 서랍이에요' }, 404);
   const lk = await likes(env, slug);
-  return J({ ok: true, poet: pubPoet(p), poems: (await poems(env, slug)).map(x => ({ ...x, likes: lk[x.id] || 0 })), me });
+  let stats = null;
+  if (me) {   // 시인 본인에게만: 내 서랍 방문 수 (최근 30일)
+    const day = (o) => new Date(Date.now() + 9 * 3600e3 - o * 86400e3).toISOString().slice(0, 10);
+    const ds = await Promise.all([...Array(30)].map((_, i) => env.SUB.get('hit:' + day(i), 'json')));
+    stats = { today: 0, d7: 0, d30: 0, poems: {} };
+    ds.forEach((o, i) => { if (!o) return; const n = (o.d || {})[slug] || 0; stats.d30 += n; if (i < 7) stats.d7 += n; if (i === 0) stats.today = n;
+      Object.entries(o.p || {}).forEach(([k, v]) => { if (k.startsWith(slug + '/')) { const id = k.split('/')[1]; stats.poems[id] = (stats.poems[id] || 0) + v; } }); });
+  }
+  return J({ ok: true, poet: pubPoet(p), poems: (await poems(env, slug)).map(x => ({ ...x, likes: lk[x.id] || 0 })), me, stats });
 }
 
 export async function onRequestPost({ request, env }) {
