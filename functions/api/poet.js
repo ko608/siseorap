@@ -19,8 +19,8 @@ async function poems(env, slug) {
 async function authed(env, token, slug) { if (!token) return false; const v = await env.SUB.get('sess:' + token); return v === slug; }
 async function limit(env, key, max) { const n = +(await env.SUB.get(key) || 0); if (n >= max) return false; await env.SUB.put(key, String(n + 1), { expirationTtl: 3600 }); return true; }
 async function refreshCount(env, slug) {
-  const p = await getPoet(env, slug); if (!p) return; const n = (await env.SUB.list({ prefix: `poem:${slug}:` })).keys.length;
-  p.count = n; await env.SUB.put('poet:' + slug, JSON.stringify(p));
+  const p = await getPoet(env, slug); if (!p) return; const all = await poems(env, slug); const n = all.filter(x => !x.priv).length;
+  p.count = n; p.total = all.length;   // count = 공개한 시만 (목록에 보이는 수), total = 비공개 포함 await env.SUB.put('poet:' + slug, JSON.stringify(p));
   const list = await index(env); const i = list.findIndex(x => x.slug === slug); if (i >= 0) { list[i].count = n; await saveIndex(env, list); }
 }
 
@@ -37,8 +37,9 @@ export async function onRequestGet({ request, env }) {
   if (SAMPLES[slug]) { const lk = await likes(env, slug); return J({ ok: true, poet: pubPoet(SAMPLES[slug].poet), poems: SAMPLES[slug].poems.map(x => ({ ...x, likes: lk[x.id] || 0 })), me: false, sample: true }); }
   const p = await getPoet(env, slug);
   if (!p) return J({ ok: false, error: '없는 서랍이에요' }, 404);
-  if (q('rec')) { const r = await env.SUB.get(`rec:${slug}:${s(q('rec'), 20)}`); return J({ ok: !!r, rec: r }); }
   const me = await authed(env, request.headers.get('x-token'), slug);
+  if (q('rec')) { const rid2 = s(q('rec'), 20); if (!me) { const pm = await env.SUB.get(`poem:${slug}:${rid2}`, 'json'); if (pm && pm.priv) return J({ ok: false }, 404); }
+    const r = await env.SUB.get(`rec:${slug}:${rid2}`); return J({ ok: !!r, rec: r }); }
   if (p.hidden && !me) return J({ ok: false, error: '지금은 닫혀 있는 서랍이에요' }, 404);
   const lk = await likes(env, slug);
   let stats = null;
@@ -49,7 +50,7 @@ export async function onRequestGet({ request, env }) {
     ds.forEach((o, i) => { if (!o) return; const n = (o.d || {})[slug] || 0; stats.d30 += n; if (i < 7) stats.d7 += n; if (i === 0) stats.today = n;
       Object.entries(o.p || {}).forEach(([k, v]) => { if (k.startsWith(slug + '/')) { const id = k.split('/')[1]; stats.poems[id] = (stats.poems[id] || 0) + v; } }); });
   }
-  return J({ ok: true, poet: pubPoet(p), poems: (await poems(env, slug)).map(x => ({ ...x, likes: lk[x.id] || 0 })), me, stats });
+  return J({ ok: true, poet: pubPoet(p), poems: (await poems(env, slug)).filter(x => me || !x.priv).map(x => ({ ...x, likes: lk[x.id] || 0 })), me, stats });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -117,10 +118,10 @@ export async function onRequestPost({ request, env }) {
     if (!title || !body) return J({ ok: false, error: '제목과 본문을 적어 주세요' }, 400);
     const id = /^[a-z0-9]{4,12}$/.test(d.id || '') ? d.id : rid(6);
     const old = await env.SUB.get(`poem:${slug}:${id}`, 'json');
-    if (!old && (p.count || 0) >= 100) return J({ ok: false, error: '시는 100편까지 넣을 수 있어요' }, 400);
+    if (!old && (p.total ?? p.count ?? 0) >= 100) return J({ ok: false, error: '시는 100편까지 넣을 수 있어요' }, 400);
     const poem = { id, title, lines: body.split('\n').map(x => x.trim()), mood: MOODS.includes(d.mood) ? d.mood : 'longing',
       voice: ['ai-f', 'ai-m', 'mine', 'none'].includes(d.voice) ? d.voice : 'ai-f', hasRec: old?.hasRec || false,
-      at: old?.at || new Date().toISOString(), order: old?.order ?? Date.now() };
+      at: old?.at || new Date().toISOString(), order: old?.order ?? Date.now(), priv: !!d.priv };
     if (typeof d.rec === 'string' && d.rec.startsWith('data:audio')) {
       if (d.rec.length > 20_000_000) return J({ ok: false, error: '녹음이 너무 길어요 (5분 이내)' }, 400);
       await env.SUB.put(`rec:${slug}:${id}`, d.rec); poem.hasRec = true;

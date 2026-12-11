@@ -14,7 +14,7 @@ export async function onRequestGet({ request, env, params }) {
   try {
     let poet, list;
     if (SAMPLES[slug]) { poet = SAMPLES[slug].poet; list = SAMPLES[slug].poems; }
-    else if (env.SUB) { poet = await getPoet(env, slug); if (poet && !poet.hidden) list = await poems(env, slug); else poet = null; }
+    else if (env.SUB) { poet = await getPoet(env, slug); if (poet && !poet.hidden) list = (await poems(env, slug)).filter((x) => !x.priv); else poet = null; }
     if (poet) {
       const col = poet.kind === 'collection';
       const drawer = col ? poet.name : poet.name + ' 시인의 서랍';

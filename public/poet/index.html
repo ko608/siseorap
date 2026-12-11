@@ -159,6 +159,7 @@ button{font-family:inherit;cursor:pointer}
   <label>분위기 <small>(그림과 음악이 여기에 맞춰져요)</small></label><div class="chips" id="fMood"></div>
   <label>낭송</label><div class="chips" id="fVoice"></div>
   <div id="recArea" style="display:none"><button id="recBtn" type="button">● 녹음 시작</button> <span id="recMsg" style="font-size:13px;color:#8A6B62"></span><audio id="recPlay" controls style="display:none;width:100%;margin-top:6px"></audio></div>
+  <label class="privrow" style="display:flex;align-items:center;gap:10px;background:#FFF8EE;border:1.5px solid #F0D5CB;border-radius:14px;padding:12px;margin-top:14px;color:#4A2E2A;font-size:15px"><input type="checkbox" id="fPriv" style="width:22px;height:22px;accent-color:#7A2E3B;flex:none"><span>🔒 <b>비공개</b> — 나만 보기 <small style="display:block;color:#8A6B62;font-size:12.5px">독자에게는 보이지 않고, 내 서랍에 로그인했을 때만 보여요. 언제든 다시 공개할 수 있어요.</small></span></label>
   <div class="row2"><button class="no" id="fCancel">닫기</button><button class="ok" id="fSave">저장</button></div>
   <div style="text-align:center;margin-top:12px"><button id="fDel" style="border:0;background:none;color:#B0294F;text-decoration:underline;font-size:14px;display:none">이 시 지우기</button></div>
 </div></div>
@@ -301,7 +302,7 @@ async function load(){
 }
 function hit(p){ try{ const K='hit:'+SLUG+'/'+(p||''); if(sessionStorage.getItem(K)) return; sessionStorage.setItem(K,1); navigator.sendBeacon('/api/hit',new Blob([JSON.stringify({s:SLUG,p:p||''})],{type:'application/json'})); }catch(e){} }
 function renderList(){
-  $('list').innerHTML=POEMS.map((p,i)=>`<div class="card" data-i="${i}"><img class="th" src="/img/bg/${p.mood}_s.jpg" alt=""><div><h4>${esc(p.title)}</h4><span>${p.author?esc(p.author)+' · ':''}${MOOD[p.mood][0]}${p.voice==='none'?'':(p.voice==='mine'&&p.hasRec?'<b class="vc">🎙 시인 낭독</b>':'<b class="vc">🔊 AI 낭독</b>')}${p.likes?` · ♥ ${p.likes}`:''}${ME&&STATS?` · 👀 ${STATS.poems[p.id]||0}`:''}</span></div>${ME?`<button class="ed" data-e="${i}">고치기</button>`:''}<em>›</em></div>`).join('') || `<div class="card" style="justify-content:center;color:#8A6B62">${ME?'＋ 시 넣기를 눌러 첫 시를 넣어 주세요':'아직 시가 없어요'}</div>`;
+  $('list').innerHTML=POEMS.map((p,i)=>`<div class="card" data-i="${i}"><img class="th" src="/img/bg/${p.mood}_s.jpg" alt=""><div><h4>${p.priv?'<b style="font-size:12px;background:#EEE;color:#555;border-radius:8px;padding:1px 6px;margin-right:4px;vertical-align:2px">🔒 비공개</b>':''}${esc(p.title)}</h4><span>${p.author?esc(p.author)+' · ':''}${MOOD[p.mood][0]}${p.voice==='none'?'':(p.voice==='mine'&&p.hasRec?'<b class="vc">🎙 시인 낭독</b>':'<b class="vc">🔊 AI 낭독</b>')}${p.likes?` · ♥ ${p.likes}`:''}${ME&&STATS?` · 👀 ${STATS.poems[p.id]||0}`:''}</span></div>${ME?`<button class="ed" data-e="${i}">고치기</button>`:''}<em>›</em></div>`).join('') || `<div class="card" style="justify-content:center;color:#8A6B62">${ME?'＋ 시 넣기를 눌러 첫 시를 넣어 주세요':'아직 시가 없어요'}</div>`;
   $('list').querySelectorAll('.card[data-i]').forEach(c=>c.onclick=e=>{ if(e.target.dataset.e!==undefined){ e.stopPropagation(); openEditor(POEMS[+e.target.dataset.e]); } else openPoem(+c.dataset.i); });
 }
 $('openBtn').onclick=()=>{ $('drawer').classList.add('open'); setTimeout(()=>go('shelf'),1400); };
@@ -369,7 +370,7 @@ let edId=null, edMood='longing', edVoice='ai-f', rec=null, chunks=[], recData=nu
 function chips(el,obj,val,cb){ el.innerHTML=Object.entries(obj).map(([k,v])=>`<button type="button" data-k="${k}" class="${k===val?'on':''}">${Array.isArray(v)?v[0]:v}</button>`).join(''); el.querySelectorAll('button').forEach(b=>b.onclick=()=>{ el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); cb(b.dataset.k); }); }
 function openEditor(p){
   edId=p?p.id:null; edMood=p?p.mood:'longing'; edVoice=p?p.voice:'ai-f'; recData=null;
-  $('mdTitle').textContent=p?'시 고치기':'시 넣기'; $('fTitle').value=p?p.title:''; $('fBody').value=p?p.lines.join('\n'):'';
+  $('mdTitle').textContent=p?'시 고치기':'시 넣기'; $('fTitle').value=p?p.title:''; $('fBody').value=p?p.lines.join('\n'):''; $('fPriv').checked=!!(p&&p.priv);
   chips($('fMood'),MOOD,edMood,k=>edMood=k); $('fMood').classList.add('pic'); $('fMood').querySelectorAll('button').forEach(b=>b.insertAdjacentHTML('afterbegin',`<img src="/img/bg/${b.dataset.k}_s.jpg" alt="">`));
   chips($('fVoice'),VOICE,edVoice,k=>{ edVoice=k; $('recArea').style.display=k==='mine'?'block':'none'; });
   $('recArea').style.display=edVoice==='mine'?'block':'none'; $('recPlay').style.display='none';
@@ -386,7 +387,7 @@ $('recBtn').onclick=async()=>{
   }catch(e){ toast('마이크를 쓸 수 없어요. 마이크를 허용해 주세요'); }
 };
 $('fSave').onclick=async()=>{
-  const body={act:'save',id:edId,title:$('fTitle').value,body:$('fBody').value,mood:edMood,voice:edVoice};
+  const body={act:'save',id:edId,title:$('fTitle').value,body:$('fBody').value,mood:edMood,voice:edVoice,priv:$('fPriv').checked};
   if(edVoice==='mine'){ const had=edId&&POEMS.find(x=>x.id===edId)?.hasRec; if(!recData&&!had) return toast('낭송을 먼저 녹음해 주세요'); if(recData) body.rec=recData; }
   $('fSave').disabled=true; $('fSave').textContent='저장 중…';
   const r=await api(body).catch(()=>({ok:false,error:'연결이 안 돼요'})); $('fSave').disabled=false; $('fSave').textContent='저장';

@@ -6,7 +6,7 @@ export async function onRequestGet({ request, env }) {
   for (const [slug, x] of Object.entries(SAMPLES)) { urls.push('/p/' + slug); x.poems.forEach((p) => urls.push(`/p/${slug}/${p.id}`)); }
   try {
     for (const x of (await index(env)).filter((p) => !p.hidden && p.count > 0).slice(0, 300)) {
-      urls.push('/p/' + x.slug); (await poems(env, x.slug)).forEach((p) => urls.push(`/p/${x.slug}/${p.id}`));
+      urls.push('/p/' + x.slug); (await poems(env, x.slug)).filter((p) => !p.priv).forEach((p) => urls.push(`/p/${x.slug}/${p.id}`));
     }
   } catch (e) {}
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${o}${u}</loc></url>`).join('\n')}\n</urlset>`;
