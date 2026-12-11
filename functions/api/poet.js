@@ -61,7 +61,7 @@ export async function onRequestPost({ request, env }) {
   if (d.act === 'register') {
     if (!(await limit(env, 'lim:reg:' + ip, 5))) return J({ ok: false, error: '잠시 뒤 다시 해 주세요' }, 429);
     const name = s(d.name, 30).trim(), phone = s(d.phone, 13).replace(/\D/g, ''), pin = s(d.pin, 40);
-    if (!name || !/^01[016789]\d{7,8}$/.test(phone) || pin.length < 4) return J({ ok: false, error: '이름·연락처·비밀번호(4자 이상)를 확인해 주세요' }, 400);
+    if (!name || !/^01[016789]\d{7,8}$/.test(phone) || pin.length < 6) return J({ ok: false, error: '이름·연락처·비밀번호(6자 이상)를 확인해 주세요' }, 400);
     let slug = s(d.slug, 20).toLowerCase().replace(/[^a-z0-9-]/g, '');
     if (slug && (slug.length < 2 || await getPoet(env, slug) || ['admin', 'api', 'apply', 'chueok', 'img', 'music', 'poet', 'p', 'login', 'memory', 'sample'].includes(slug))) return J({ ok: false, error: '이미 쓰는 주소예요. 다른 영문 주소를 넣어 주세요' }, 400);
     if (!slug) { do { slug = rid(5); } while (await getPoet(env, slug)); }

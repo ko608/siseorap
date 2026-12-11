@@ -39,8 +39,8 @@ textarea{height:96px;resize:vertical}
   <div class="box">
     <h3>시인 정보</h3>
     <label class="f">이름 또는 필명 *</label><input type="text" id="name" placeholder="예: 황건진">
-    <label class="f">연락처 (휴대폰) * <small>공개되지 않아요</small></label><input type="tel" id="phone" placeholder="010-0000-0000">
-    <label class="f">내 서랍 비밀번호 * <small>(4자 이상, 시 넣을 때 써요)</small></label><input type="password" id="pin"><input type="password" id="pin2" placeholder="한 번 더" style="margin-top:6px">
+    <label class="f">연락처 (휴대폰) * <small>공개되지 않아요 · 로그인과 출판 상담 연락에만 써요</small></label><input type="tel" id="phone" placeholder="010-0000-0000">
+    <label class="f">내 서랍 비밀번호 * <small>(6자 이상, 시 넣을 때 써요)</small></label><input type="password" id="pin"><input type="password" id="pin2" placeholder="한 번 더" style="margin-top:6px">
     <label class="f">서랍 주소 <small>(영문, 비워 두면 자동으로 만들어요)</small></label>
     <div class="addr">siseorap.com/p/<input type="text" id="slug" placeholder="예: hwang" autocapitalize="off"></div>
   </div>
@@ -66,7 +66,7 @@ $('send').onclick=async()=>{
   const d={act:'register',name:$('name').value.trim(),phone:$('phone').value.replace(/\D/g,''),pin:$('pin').value,slug:$('slug').value.trim(),bio:$('bio').value,book:$('book').value,link:$('link').value.trim(),stage:$('stage').value};
   if(!d.name) return alert('이름 또는 필명을 적어 주세요');
   if(!/^01[016789]\d{7,8}$/.test(d.phone)) return alert('휴대폰 번호를 확인해 주세요');
-  if(d.pin.length<4) return alert('비밀번호는 4자 이상이에요');
+  if(d.pin.length<6) return alert('비밀번호는 6자 이상이에요');
   if(d.pin!==$('pin2').value) return alert('비밀번호 두 칸이 달라요');
   if(d.slug && !/^[a-zA-Z0-9-]{2,20}$/.test(d.slug)) return alert('서랍 주소는 영문·숫자로 2~20자예요');
   if(d.link && !/^https?:\/\//.test(d.link)) return alert('구매 링크는 https:// 로 시작해야 해요');

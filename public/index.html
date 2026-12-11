@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>시서랍 · 시인의 서랍</title>
-<meta name="description" content="시인이 출간 전에 먼저 여는 시의 서랍. 아직 책이 되기 전의 시를 그림과 음악, 목소리로 먼저 만나 보세요.">
+<meta name="description" content="내 시가 모여 한 권의 시집이 되는 곳. 시를 담아 나만의 온라인 시집을 만들고, 그림·음악·낭송으로 독자와 나누세요. 원고가 모이면 출판 상담도 도와드려요.">
 <link rel="canonical" href="https://siseorap.com/">
 <meta property="og:title" content="시서랍 · 시인의 서랍">
 <meta property="og:description" content="내 시에 그림과 음악, 목소리를 입혀 드려요">
@@ -21,7 +21,9 @@ body{margin:0;background:#F6E9DA;color:#4A2E2A;font-family:'Gowun Dodum','Apple 
 .hero{text-align:center;padding:48px 24px 26px}
 .hero h1{font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:46px;margin:0;color:#5A2F2B;letter-spacing:2px}
 .hero .s1{color:#B0627A;margin:6px 0 0;font-size:15px}
-.hero p{color:#8A6B62;font-size:18px;line-height:1.65;margin:16px 0 0}
+.hero p{color:#3A2622;font-size:16px;line-height:1.7;margin:14px 0 0;word-break:keep-all}
+.hero .lead{font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:25px;line-height:1.45;color:#5A2F2B;margin-top:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 22px 22px}.two a{display:block;text-align:center;padding:15px 6px;border-radius:18px;text-decoration:none;font-size:17px;font-weight:700;box-shadow:0 8px 18px rgba(217,87,122,.18)}.two .b1{background:#D9577A;color:#fff}.two .b2{background:#fff;color:#7A2E3B}
 .dr{width:200px;height:128px;margin:26px auto 0;position:relative}
 .dr i{position:absolute;left:0;right:0;height:56px;border-radius:12px;background:linear-gradient(180deg,#C99467,#AE7A50);box-shadow:0 10px 20px rgba(120,70,40,.2)}
 .dr i:nth-child(1){top:0}.dr i:nth-child(2){top:66px}
@@ -54,11 +56,13 @@ body{margin:0;background:#F6E9DA;color:#4A2E2A;font-family:'Gowun Dodum','Apple 
   <div class="hero">
     <h1>시서랍</h1>
     <p class="s1">시인의 서랍</p>
-    <p>시집이 나오기 전, 시인이 먼저 여는 서랍<br>아직 책이 되기 전의 시를 그림과 음악, 목소리로 만나 보세요</p>
+    <p class="lead">내 시가 모여,<br>한 권의 시집이 되는 곳</p>
+    <p class="sm">시를 차곡차곡 담아 나만의 온라인 시집을 만들고<br>그림·음악·낭송으로 독자와 나누세요.<br>원고가 모이면 출판 상담도 도와드려요.</p>
   </div>
+  <div class="two"><a href="/apply/" class="b1">✍️ 내 시집 만들기</a><a href="#poets" class="b2" onclick="document.getElementById('poets').scrollIntoView({behavior:'smooth'});return false">📚 시집 둘러보기</a></div>
   <div class="search"><input type="search" id="q" placeholder="🔍 시인 이름이나 시집 이름"></div>
 
-  <div class="h2">서랍 목록 <small id="cnt"></small></div>
+  <div class="h2" id="poetsH">시집 서랍 <small id="cnt"></small></div>
   <div id="poets"><div class="card" style="justify-content:center;color:#8A6B62">서랍을 불러오는 중…</div></div>
 
   <div class="foot">시서랍 · siseorap.com<br>한아름 · 문의 ko608@naver.com<br>시의 저작권은 각 시인에게 있어요 · 권리 침해 신고는 위 메일로<br><a href="/terms/" style="color:inherit">이용약관</a> · <a href="/privacy/" style="color:inherit">개인정보처리방침</a></div>
